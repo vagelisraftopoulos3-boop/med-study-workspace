@@ -1,0 +1,14 @@
+# Paths that belong to the workspace itself. An update replaces exactly these.
+# Everything under my/ belongs to the student and is never listed here.
+.claude/settings.json
+.claude/skills
+.gitignore
+CHANGELOG.md
+CLAUDE.md
+MANIFEST
+README.md
+SETUP.md
+VERSION
+docs
+templates
+tools

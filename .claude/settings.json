@@ -1,0 +1,16 @@
+{
+  "permissions": {
+    "allow": [
+      "Edit(/my/**)",
+      "Bash(osascript -l JavaScript tools/pdf-pages-mac.js *)",
+      "Bash(powershell.exe -NoProfile -ExecutionPolicy Bypass -File tools/pdf-pages-win.ps1 *)",
+      "PowerShell(powershell.exe -NoProfile -ExecutionPolicy Bypass -File tools/pdf-pages-win.ps1 *)",
+      "Bash(mkdir -p my/*)",
+      "Bash(mkdir -p \"my/*)",
+      "Bash(mv my/inbox/*)",
+      "Bash(mv \"my/inbox/*)",
+      "Bash(rm -rf my/.selftest)",
+      "PowerShell(Remove-Item -Recurse -Force my/.selftest)"
+    ]
+  }
+}

@@ -1,0 +1,7 @@
+# Everything that belongs to the student stays on his computer.
+/my/*
+!/my/.gitkeep
+
+.DS_Store
+Thumbs.db
+/.update/
