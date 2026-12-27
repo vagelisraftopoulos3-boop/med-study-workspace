@@ -88,7 +88,8 @@ In Greek, short:
 - when he did not give the number himself, the number the lecture was filed under («Την έβαλα ως διάλεξη 03»), so that he can refer to it later;
 - which slides could not be read well, and which parts of the lecture the slides leave as titles or uncaptioned pictures, if any;
 - how many Greek terms are your own rendering and wait for his check in the glossary, if any;
-- one line offering to send this lecture to his iPad (`ipad` skill), if `my/ipad.json` exists or these are the first notes in this course;
+- if he has the study app (`my/page.json` has an `"app"` entry), that the lecture is now in the app; if he does not and these are his first notes, one line that he can see his notes in an app with its own window («φτιάξε την εφαρμογή μελέτης»);
+- one line offering to send this lecture to his iPad (`ipad` skill), if `my/page.json` has an `"ipad"` entry or these are the first notes in this course;
 - one line that he can ask for changes («πιο σύντομα», «περισσότερους πίνακες») and you will remember them, and that he can ask anything about the lecture.
 
 For his first three lectures in a course, add one more line: suggest he checks about ten points against the slides (the links make it one click each) and tells you anything that is wrong, especially terms. After that, do not repeat it.

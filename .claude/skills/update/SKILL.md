@@ -56,4 +56,6 @@ Read `CHANGELOG.md` and tell him, in Greek and in a few lines, what is new in ev
 
 If the instructions you are working under changed in this update (`CLAUDE.md` or a skill), tell him the changes take full effect when he starts a new conversation.
 
+If `my/page.json` has an `"app"` entry whose `page-version` is not the new `VERSION`, the study app on his computer is still the old one. Tell him so in one line and offer to refresh it now. If he agrees, read the new `.claude/skills/app/SKILL.md` and follow its step 3, and tell him the app will ask for file access once more, which is expected. His iPad page is refreshed by itself the next time he sends notes.
+
 If `my/feedback.md` has lines marked «κατάσταση: ανοιχτό» that the changelog shows were addressed, mark them «κατάσταση: έγινε στην έκδοση X» and mention it.

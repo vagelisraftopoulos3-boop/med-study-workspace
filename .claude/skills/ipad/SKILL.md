@@ -6,7 +6,7 @@ argument-hint: "[μάθημα ή διάλεξη]"
 
 # The iPad reading page
 
-The workspace itself only runs on his computer. This skill publishes a **private page** on his own Claude account that holds his notes, slides and X-rays, laid out per course. He opens it in the Claude app on the iPad (or in a browser), reads, taps a page reference to see the slide, and can ask questions about the open lecture. Material goes in on the computer; the iPad is for reading and asking.
+The workspace itself only runs on his computer. This skill publishes a copy of his notes, slides and X-rays to a **private page** on his own Claude account, «Η μελέτη μου (iPad)», laid out per course. It looks and works like the study app on his computer (`app` skill), but it is a separate page: every send gives a page a new version, and a new version of the app's own page would make the installed app ask for file access again. He opens it in the Claude app on the iPad (or in a browser), reads, taps a page reference to see the slide, and can ask questions about the open lecture. Material goes in on the computer; the iPad is for reading and asking.
 
 Speak Greek. Arguments, if any: $ARGUMENTS
 
@@ -41,7 +41,7 @@ Where each file is served:
 
 | File on the computer | Served as |
 |----------------------|-----------|
-| `tools/ipad/index.html` | `index.html` |
+| `tools/app/index.html` | `index.html` |
 | `my/.ipad/library.json` | `library.json` |
 | `my/courses/<course>/learnings.md`, `glossary.md`, `outline.md` | `c/<course>/…` |
 | `my/courses/<course>/lectures/<lecture>/notes.md`, `digest.md` | `c/<course>/lectures/<lecture>/…` |
@@ -50,13 +50,15 @@ Where each file is served:
 
 Do not send the `.txt` files from `slides/`.
 
-**First time** (no `my/ipad.json`): publish a new page titled «Η μελέτη μου» with `index.html`, `library.json` and the course pages. Then add each lecture and X-ray with further publishes to the same page, one lecture per publish, so that no single publish is too large; each publish changes only the files it names and keeps the rest. After the first publish, declare the page's capabilities so that questions work on the iPad: asking Claude, with images. Then write `my/ipad.json`:
+If `my/ipad.json` exists (a workspace that sent notes under version 1.0.0), that page is the iPad page: move its contents under `"ipad"` in `my/page.json`, without `page-version`, and continue under "Later times".
+
+**First time** (no `"ipad"` entry in `my/page.json`): publish a new page titled «Η μελέτη μου (iPad)» with `index.html`, `library.json` and the course pages. Never add these files to the app's page. Then add each lecture and X-ray with further publishes to the same page, one lecture per publish, so that no single publish is too large; each publish changes only the files it names and keeps the rest. After the first publish, declare the page's capabilities so that questions work on the iPad: asking Claude, with images (`sample` with images, and nothing else). Then record the page under `"ipad"` in `my/page.json`:
 
 ```json
-{ "slug": "…", "url": "…", "created": "2026-12-27", "sent": { "kardiologia/lectures/07-kardiaki-aneparkeia": { "notes": "2026-12-27", "slides": true } } }
+{ "ipad": { "slug": "…", "url": "…", "created": "2026-12-27", "page-version": "1.1.0", "sent": { "kardiologia/lectures/07-kardiaki-aneparkeia": { "notes": "2026-12-27", "slides": true } } } }
 ```
 
-**Later times:** read the page's current state to get the version to build on, then publish only what is new or changed since `my/ipad.json` says it was sent, always together with the new `library.json`. Send `index.html` again only if `tools/ipad/index.html` changed (after a workspace update). Update `my/ipad.json`.
+**Later times:** read the page's current state to get the version to build on, then publish only what is new or changed since `my/page.json` says it was sent, always together with the new `library.json`. Send `index.html` again only if `page-version` is missing or is not the current `VERSION` (after a workspace update), and then set it. Update `my/page.json`.
 
 If a publish is refused for size or number of files, do not retry the same thing. Send that lecture without its slides, tell him, and record it with `suggest` (the page may have a limit on how much it can hold).
 
@@ -64,6 +66,6 @@ If a publish is refused for size or number of files, do not retry the same thing
 
 In Greek, short:
 
-- the link to the page, and that on the iPad he finds it in the Claude app among his artifacts, under the name «Η μελέτη μου»;
+- the link to the page, and that on the iPad he finds it in the Claude app among his artifacts, under the name «Η μελέτη μου (iPad)»;
 - what was sent this time;
 - the first time only: that the page is private to his account, that he can ask about a lecture at the bottom of its notes (the first question asks his permission, and questions count against his Claude plan), and that new notes reach the iPad when he says «στείλε τις σημειώσεις μου στο iPad», and that notes from books, revision sheets and practice files are not on the page yet and stay on the computer.

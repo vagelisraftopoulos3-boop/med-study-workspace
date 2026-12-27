@@ -48,4 +48,4 @@ If he asks whether something has to be installed: on a Mac, nothing. On Windows,
 
 ## E. About permission prompts
 
-This workspace ships `.claude/settings.json`, which lets you write inside `my/`, run the two page tools, and do a few small file moves inside `my/` without asking each time. The app may ask him once whether he trusts this folder; that is expected, and he should accept. Other commands will still ask. When a prompt appears, tell him in a few Greek words what the command does, so that he is never approving something he does not understand.
+This workspace ships `.claude/settings.json`, which lets you write inside `my/`, run the two page tools, do a few small file moves inside `my/`, and write the small file in `~/.med-study/` that tells the study app where this folder is, without asking each time. The app may ask him once whether he trusts this folder; that is expected, and he should accept. Other commands will still ask. When a prompt appears, tell him in a few Greek words what the command does, so that he is never approving something he does not understand.

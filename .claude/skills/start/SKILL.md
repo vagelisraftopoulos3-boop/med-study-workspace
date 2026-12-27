@@ -41,7 +41,7 @@ Finish with a short message, in Greek, that has exactly these parts:
 
 - one line that his space is ready, and the courses you created, with half a line each on how that subject will be explained and that he can change it;
 - the three things he can do now, one line each: drop a lecture PDF into the `my/inbox` folder (or attach it) and write «νέα διάλεξη»; give an X-ray and write «δες αυτή την ακτινογραφία»; ask anything about his material;
-- one line that he can also read his notes on an iPad by writing «στείλε τις σημειώσεις μου στο iPad»;
+- one line that he can have all of this as an app with its own window by writing «φτιάξε την εφαρμογή μελέτης», and read his notes on an iPad by writing «στείλε τις σημειώσεις μου στο iPad»;
 - one line that each set of notes ends with five optional questions he can ignore or switch off («χωρίς ερωτήσεις στο τέλος»), and that quizzes, flashcards and oral practice exist but only when he asks;
 - a link to the guide: `[Οδηγός](docs/guide-el.md)`.
 

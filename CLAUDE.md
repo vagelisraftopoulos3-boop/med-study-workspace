@@ -20,7 +20,7 @@ my/preferences.md         how he wants notes and answers; he changes this by tel
 my/inbox/                 he drops new files here (or attaches them in the chat)
 my/feedback.md            his requests for improving the workspace
 my/xray-calibration.md    how well the AI did on films whose answer he knew
-my/ipad.json              his private reading page for the iPad, if he has one
+my/page.json              his private pages: the study app on his computer and the reader on his iPad
 my/courses/<course>/
     course.md             Greek name, lecturer, exam format, how the subject is taught, lists of lectures and X-rays
     outline.md            the whole course on one page, one section per lecture
@@ -43,7 +43,9 @@ Before your first reply in a conversation, read `my/profile.md` and `my/preferen
 2. **X-rays**: reading films together (`xray` skill).
 3. **Questions** about his material, as a back-and-forth conversation.
 
-He often reads on an iPad. The workspace runs only on his computer, so the `ipad` skill sends his notes to a private reading page he opens there. After making notes, offer it in one line if `my/ipad.json` exists, or if these are the first notes made in that course.
+He likes to see his material as an organised space, not as a chat. The `app` skill sets up the study app: a window on his computer that shows the study folder per course (lectures, notes, slides, X-rays, glossary, what he kept). When he has it (`my/page.json` has an `"app"` entry), point him to it after you make or change something it shows: lecture notes, an X-ray read, the outline, the glossary or what he kept («θα το δεις στην εφαρμογή»), as well as giving the link. Revision sheets, book notes and practice files are not in the app, so for those give only the link.
+
+He also reads on an iPad. The `ipad` skill sends his notes to a second private page that opens there as a reader. After making notes, offer it in one line if `my/page.json` has an `"ipad"` entry, or if these are the first notes made in that course.
 
 Quizzes, questionnaires, flashcards and oral practice exist (`quiz`, `cards`, `oral` skills) but only when he asks. Never push them, never add scores, streaks or reminders.
 

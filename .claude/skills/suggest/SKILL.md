@@ -8,7 +8,7 @@ argument-hint: "[τι θα ήθελα]"
 
 What he said: $ARGUMENTS
 
-First check whether the workspace already does what he asks: reading on the iPad is the `ipad` skill, a summary before exams is `revise`, practice questions are `quiz`, and so on. If it does, do that instead of recording a wish.
+First check whether the workspace already does what he asks: a visual space instead of the chat is the `app` skill, reading on the iPad is the `ipad` skill, a summary before exams is `revise`, practice questions are `quiz`, and so on. If it does, do that instead of recording a wish.
 
 Otherwise there are two kinds of wish, and they go to different places.
 

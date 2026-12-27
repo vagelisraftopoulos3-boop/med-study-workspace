@@ -1,0 +1,925 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Η μελέτη μου</title>
+<meta name="claude:search" content="A private study space for a medical student, in Greek. Installed as a desktop app it shows the student's own study folder: courses and, inside each, lectures with notes, slides, X-rays, a glossary and saved learnings, and it accepts new lecture files. Tapping a page reference opens the slide beside the notes, and a question box answers from the open lecture. On a tablet it works as a reader. Dark, calm layout with a course sidebar, like a notes app.">
+<script type="application/json" id="claude-artifacts-manifest">{"permissions": ["full-access"]}</script>
+<style>
+:root {
+  /* Layout: course sidebar | one reading column of about 68 characters | slide panel that opens beside it. */
+  --page: #f4f5f3;
+  --panel: #ffffff;
+  --ink: #17201f;
+  --ink-soft: #55615f;
+  --line: #dde2df;
+  --accent: #0f6e63;
+  --accent-wash: #dcefeb;
+  --warn: #8a5a00;
+  --warn-wash: #f7ecd2;
+  --font-body: "Noto Sans", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  --font-display: "Noto Serif", Georgia, "Times New Roman", serif;
+  --radius: 10px;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --page: #101615; --panel: #182120; --ink: #e9efed; --ink-soft: #9fb0ac; --line: #2a3634;
+    --accent: #6fd3c2; --accent-wash: #173a35; --warn: #f0c36a; --warn-wash: #3a2f14;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --page: #101615; --panel: #182120; --ink: #e9efed; --ink-soft: #9fb0ac; --line: #2a3634;
+  --accent: #6fd3c2; --accent-wash: #173a35; --warn: #f0c36a; --warn-wash: #3a2f14;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { height: 100%; margin: 0; overflow: hidden; }
+body { background: var(--page); color: var(--ink); font-family: var(--font-body); font-size: 17px; line-height: 1.6; }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+button:focus-visible, a:focus-visible, textarea:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.app { display: grid; grid-template-columns: 264px minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); height: 100%; position: relative; }
+.side { background: var(--panel); border-right: 1px solid var(--line); overflow-y: auto; min-height: 0; padding: 18px 12px; display: flex; flex-direction: column; gap: 6px; }
+.brand { font-family: var(--font-display); font-size: 20px; padding: 4px 10px 12px; }
+.side h2 { font-size: 12px; font-weight: 600; color: var(--ink-soft); margin: 12px 10px 2px; letter-spacing: 0.02em; }
+.nav { display: block; width: 100%; text-align: left; padding: 9px 10px; border-radius: 8px; min-height: 40px; }
+.nav:hover { background: var(--accent-wash); }
+.nav[aria-current="true"] { background: var(--accent-wash); color: var(--accent); font-weight: 600; }
+.nav small { display: block; color: var(--ink-soft); font-weight: 400; font-size: 13px; }
+.foot { margin-top: auto; padding: 12px 10px 0; font-size: 13px; color: var(--ink-soft); display: flex; flex-direction: column; gap: 8px; }
+.main { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); min-width: 0; min-height: 0; }
+.main.with-slide { grid-template-columns: minmax(0, 1fr) minmax(320px, 46%); }
+.read { overflow-y: auto; min-height: 0; padding: 22px clamp(16px, 4vw, 44px) 80px; }
+.topbar { display: flex; gap: 10px; align-items: center; margin-bottom: 14px; }
+.menu { display: none; border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; min-height: 40px; background: var(--panel); }
+.crumb { color: var(--ink-soft); font-size: 14px; }
+.col { max-width: 68ch; margin: 0 auto; }
+h1 { font-family: var(--font-display); font-weight: 600; font-size: 30px; line-height: 1.2; margin: 0 0 6px; text-wrap: balance; }
+.sub { color: var(--ink-soft); margin: 0 0 18px; font-size: 15px; }
+.tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 18px; }
+.tab { border: 1px solid var(--line); border-radius: 999px; padding: 7px 14px; min-height: 38px; background: var(--panel); }
+.tab[aria-selected="true"] { background: var(--accent-wash); border-color: var(--accent); color: var(--accent); font-weight: 600; }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; }
+.card { text-align: left; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; display: flex; flex-direction: column; gap: 4px; min-height: 92px; }
+button.card:hover { border-color: var(--accent); }
+.card b { font-weight: 600; }
+.card span { color: var(--ink-soft); font-size: 14px; }
+.card img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 6px; background: #000; margin-bottom: 6px; }
+.pill { align-self: flex-start; font-size: 12.5px; border-radius: 999px; padding: 1px 9px; background: var(--warn-wash); color: var(--warn); }
+.pill.ok { background: var(--accent-wash); color: var(--accent); }
+.empty { color: var(--ink-soft); padding: 18px 0; }
+.box { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px; margin: 0 0 18px; display: flex; flex-direction: column; gap: 10px; }
+.box h2 { font-size: 17px; margin: 0; }
+.box p { margin: 0; }
+.drop { border: 2px dashed var(--line); border-radius: var(--radius); padding: 18px; text-align: center; color: var(--ink-soft); margin: 0 0 18px; }
+.drop.over { border-color: var(--accent); background: var(--accent-wash); color: var(--accent); }
+.field { width: 100%; font: inherit; color: var(--ink); background: var(--page); border: 1px solid var(--line); border-radius: 8px; padding: 9px 12px; }
+.md { overflow-wrap: anywhere; }
+.md h1 { font-size: 28px; }
+.md h2 { font-family: var(--font-display); font-weight: 600; font-size: 21px; margin: 30px 0 8px; padding-top: 12px; border-top: 1px solid var(--line); text-wrap: balance; }
+.md h3 { font-size: 17px; margin: 20px 0 6px; }
+.md p, .md ul, .md ol { margin: 8px 0; }
+.md li { margin: 5px 0; }
+.md blockquote { margin: 12px 0; padding: 10px 14px; background: var(--warn-wash); color: var(--warn); border-radius: 8px; }
+.md blockquote p { margin: 0; }
+.md .tablewrap { overflow-x: auto; margin: 12px 0; }
+.md table { border-collapse: collapse; min-width: 100%; font-size: 15.5px; font-variant-numeric: tabular-nums; }
+.md th, .md td { border: 1px solid var(--line); padding: 7px 10px; text-align: left; vertical-align: top; }
+.md th { background: var(--accent-wash); font-weight: 600; }
+.md img { max-width: 100%; border-radius: 8px; border: 1px solid var(--line); }
+.md details { border: 1px solid var(--line); border-radius: 8px; padding: 8px 14px; margin: 12px 0; background: var(--panel); }
+.md summary { cursor: pointer; font-weight: 600; min-height: 32px; display: flex; align-items: center; }
+.md a { color: var(--accent); }
+.md a.slide { display: inline-block; text-decoration: none; background: var(--accent-wash); border-radius: 6px; padding: 0 7px; font-size: 14px; font-weight: 600; white-space: nowrap; }
+.md code { background: var(--accent-wash); border-radius: 4px; padding: 1px 5px; font-size: 0.92em; }
+.slide { background: var(--panel); border-left: 1px solid var(--line); display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+.slidebar { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+.slidebar b { flex: 1; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.icon { border: 1px solid var(--line); border-radius: 8px; min-width: 40px; min-height: 40px; padding: 0 10px; white-space: nowrap; flex: none; }
+.slidebody { flex: 1; overflow: auto; padding: 12px; display: flex; align-items: flex-start; justify-content: center; }
+.slidebody img { width: 100%; height: auto; border-radius: 6px; background: #fff; }
+.slidebody img.zoom { width: 200%; max-width: none; }
+.ask { margin: 30px 0 0; padding-top: 16px; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 10px; }
+.ask label { font-weight: 600; }
+.ask textarea { width: 100%; min-height: 76px; resize: vertical; font: inherit; color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; }
+.row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.stack { display: flex; flex-direction: column; gap: 10px; }
+.primary { background: var(--accent); color: var(--page); border-radius: 8px; padding: 9px 16px; min-height: 42px; font-weight: 600; }
+.primary[disabled] { opacity: 0.55; cursor: default; }
+.quiet { border: 1px solid var(--line); border-radius: 8px; padding: 7px 12px; min-height: 38px; background: var(--panel); }
+.note { color: var(--ink-soft); font-size: 14px; }
+.error { color: var(--warn); font-size: 14px; min-height: 1em; }
+.turn { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 16px; }
+.turn .q { font-weight: 600; margin: 0 0 6px; }
+.turn .who { color: var(--ink-soft); font-size: 13px; margin: 0 0 4px; }
+.scrim { display: none; }
+@media (max-width: 1200px) {
+  .app { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }
+  .side { position: absolute; inset: 0 auto 0 0; width: min(300px, 86vw); z-index: 3; transform: translateX(-102%); transition: transform 0.18s ease; }
+  .app.open .side { transform: none; }
+  .app.open .scrim { display: block; position: absolute; inset: 0; background: rgba(0, 0, 0, 0.4); z-index: 2; }
+  .menu { display: inline-flex; align-items: center; }
+}
+@media (max-width: 820px) {
+  .main.with-slide { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) minmax(0, 46%); }
+  .slide { border-left: 0; border-top: 1px solid var(--line); }
+}
+@media (prefers-reduced-motion: reduce) { .side { transition: none; } }
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <nav class="side" id="side" aria-label="Μαθήματα">
+    <div class="brand">Η μελέτη μου</div>
+    <button class="nav" id="nav-home" type="button" hidden>Όλα τα μαθήματα</button>
+    <h2>Μαθήματα</h2>
+    <div id="nav-courses"></div>
+    <div class="foot" id="foot"></div>
+  </nav>
+  <div class="scrim" id="scrim"></div>
+  <div class="main" id="main">
+    <main class="read" id="read">
+      <div class="topbar">
+        <button class="menu" id="menu" type="button" aria-controls="side" aria-expanded="false">Μαθήματα</button>
+        <button class="menu" id="refresh" type="button" hidden>Ανανέωση</button>
+        <span class="crumb" id="crumb"></span>
+      </div>
+      <div class="col" id="view"><p class="empty">Φόρτωση…</p></div>
+    </main>
+    <aside class="slide" id="slide" hidden aria-label="Διαφάνεια">
+      <div class="slidebar">
+        <button class="icon" id="slide-prev" type="button" aria-label="Προηγούμενη διαφάνεια">‹</button>
+        <b id="slide-title"></b>
+        <button class="icon" id="slide-next" type="button" aria-label="Επόμενη διαφάνεια">›</button>
+        <button class="icon" id="slide-zoom" type="button" aria-pressed="false">Μεγέθυνση</button>
+        <button class="icon" id="slide-close" type="button" aria-label="Κλείσιμο διαφάνειας">✕</button>
+      </div>
+      <div class="slidebody"><img id="slide-img" alt=""><p class="empty" id="slide-missing" hidden>Αυτή η διαφάνεια δεν είναι διαθέσιμη εδώ.</p></div>
+    </aside>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/marked@9.1.6/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.5.0/dist/purify.min.js"></script>
+<script>
+// One page, two ways to get the student's material.
+//
+//   Installed as a desktop app (tools the Claude desktop app provides): it reads his study folder
+//   directly, so what he sees is always what is on disk. Layout of that folder: docs/formats.md.
+//       <workspace>/my/courses/<course>/{course.md, learnings.md, glossary.md, outline.md}
+//       <workspace>/my/courses/<course>/lectures/<lecture>/{notes.md, digest.md, slides/pNNN.png}
+//       <workspace>/my/courses/<course>/xrays/<xray>/{read.md, image.png}
+//
+//   Anywhere else (iPad, browser): it reads the copy published beside it by the "ipad" skill:
+//       library.json, c/<course>/...
+//
+// Everything read from his files is shown as text or as sanitised Markdown, never as raw HTML.
+
+const el = id => document.getElementById(id);
+const count = (n, one, many) => n + ' ' + (n === 1 ? one : many);
+const state = { mode: null, lib: null, course: null, tab: 'lectures', item: null, slide: null, sample: null, turns: [], ws: null, installOffer: null };
+const CONFIG = '~/.med-study/workspace.json';   // where the workspace folder is recorded for the app
+let desktop = null;
+
+function node(tag, props, kids) {
+  const n = document.createElement(tag);
+  for (const k in (props || {})) {
+    if (k === 'text') n.textContent = props[k];
+    else if (k === 'on') for (const e in props.on) n.addEventListener(e, props.on[e]);
+    else n.setAttribute(k, props[k]);
+  }
+  for (const c of (kids || [])) n.append(c);
+  return n;
+}
+const txt = s => document.createTextNode(s);
+const clean = p => String(p).replace(/\\/g, '/').replace(/\/+$/, '');
+const errText = e => String((e && e.message) || e);
+
+// ---------- Where the material comes from ----------
+const textCache = new Map();
+const urlCache = new Map();
+// Pictures are kept only while the view that shows them is open: memory does not grow, and a refresh shows what is on disk now.
+function dropImages() { for (const u of urlCache.values()) URL.revokeObjectURL(u); urlCache.clear(); }
+
+const reader = {            // published copy
+  async text(path) {
+    if (textCache.has(path)) return textCache.get(path);
+    const r = await fetch(path);
+    if (!r.ok) throw new Error('missing ' + path);
+    const t = await r.text(); textCache.set(path, t); return t;
+  },
+  async url(path) { return path; },
+  async blob(path) { const r = await fetch(path); if (!r.ok) throw new Error('missing ' + path); return r.blob(); },
+  async library() {
+    const lib = JSON.parse(await this.text('library.json'));
+    if (!lib || !Array.isArray(lib.courses)) throw new Error('library');
+    return lib;
+  },
+};
+
+const mime = p => /\.jpe?g$/i.test(p) ? 'image/jpeg' : /\.webp$/i.test(p) ? 'image/webp' : /\.gif$/i.test(p) ? 'image/gif' : 'image/png';
+
+const folder = {            // his study folder, through the desktop app
+  async text(path) { return desktop.fs.readFile(path, 'utf8'); },
+  async blob(path) { return new Blob([await desktop.fs.readFile(path)], { type: mime(path) }); },
+  async url(path) {
+    if (urlCache.has(path)) return urlCache.get(path);
+    const u = URL.createObjectURL(await this.blob(path));
+    if (urlCache.has(path)) { URL.revokeObjectURL(u); return urlCache.get(path); }   // asked twice at once
+    urlCache.set(path, u); return u;
+  },
+  // A folder that is not there is an empty list. One that is there but cannot be read is an error to show.
+  async list(path) {
+    try { return await desktop.fs.readdir(path); }
+    catch (e) { if (await desktop.fs.exists(path).catch(() => false)) throw e; return []; }
+  },
+  async dirs(path) { return (await this.list(path)).filter(e => e.isDirectory && !e.name.startsWith('.')).map(e => e.name).sort(); },
+  async files(path) { return (await this.list(path)).filter(e => e.isFile && !e.name.startsWith('.')).map(e => e.name).sort(); },
+  async maybe(path) { try { return await desktop.fs.readFile(path, 'utf8'); } catch (e) { return null; } },   // for showing only, never before a write
+  async library() {
+    if (!(await isWorkspace(state.ws))) throw new Error('study folder not reachable');
+    const root = state.ws + '/my/courses';
+    const courses = [];
+    for (const slug of await this.dirs(root)) {
+      const base = root + '/' + slug;
+      const head = await this.maybe(base + '/course.md');
+      const c = { slug: slug, title: firstHeading(head) || slug, path: base, lectures: [], xrays: [] };
+      for (const l of await this.dirs(base + '/lectures')) {
+        const lp = base + '/lectures/' + l;
+        const digest = await this.maybe(lp + '/digest.md');
+        const hasNotes = await desktop.fs.exists(lp + '/notes.md');
+        const field = k => { const m = digest && new RegExp('^' + k + ':\\s*(.+)$', 'm').exec(digest); return m ? m[1].trim() : ''; };
+        const title = (firstHeading(digest) || '').replace(/^Digest:\s*/, '') || l.replace(/^\d+-/, '');
+        let status = 'νέα';
+        if (hasNotes) status = 'σημειώσεις έτοιμες';
+        else if (digest && field('status') === 'complete') status = 'διαβάστηκε';
+        else if (digest && Number(field('read-through')) > 0) status = 'διαβάστηκε έως σ. ' + field('read-through');
+        c.lectures.push({ slug: l, number: (/^(\d+)/.exec(l) || [, ''])[1], title: title, pages: Number(field('pages')) || 0, path: lp,
+          ready: hasNotes, pdf: await desktop.fs.exists(lp + '/source.pdf'), status: status });
+      }
+      for (const x of await this.dirs(base + '/xrays')) {
+        const xp = base + '/xrays/' + x;
+        const read = await this.maybe(xp + '/read.md');
+        if (read === null) continue;
+        const image = (await this.files(xp)).find(f => /^image\.(png|jpe?g|webp|gif)$/i.test(f)) || '';
+        c.xrays.push({ slug: x, title: firstHeading(read) || x, image: image, path: xp });
+      }
+      courses.push(c);
+    }
+    return { synced: '', courses: courses, inbox: await this.files(state.ws + '/my/inbox') };
+  },
+};
+let source = reader;
+
+function firstHeading(md) { const m = md && /^#\s+(.+)$/m.exec(md); return m ? m[1].trim() : ''; }
+
+// Resolve a relative link found in a Markdown file against the folder that file is in.
+function resolve(base, href) {
+  if (/^[a-z]+:/i.test(href) || href.startsWith('#')) return null;
+  const parts = base.split('/'); parts.pop();
+  for (const seg of href.split('/')) {
+    if (seg === '.' || seg === '') continue;
+    if (seg === '..') parts.pop(); else parts.push(seg);
+  }
+  return parts.join('/');
+}
+
+function renderMarkdown(target, text, basePath) {
+  target.textContent = '';
+  let html = null;
+  if (window.marked && window.DOMPurify) {
+    html = DOMPurify.sanitize(marked.parse(text, { mangle: false, headerIds: false }), {
+      FORBID_TAGS: ['style', 'form', 'input', 'button', 'textarea', 'select', 'iframe', 'script'],
+      FORBID_ATTR: ['style', 'color', 'bgcolor', 'onerror', 'onclick'],
+    });
+  }
+  if (html === null) { target.append(node('pre', { text: text, style: 'white-space:pre-wrap;font:inherit' })); return; }
+  const box = node('div', { class: 'md' });
+  box.innerHTML = html;
+  // A link inside his files or in an answer may only lead to his own material.
+  const allowed = p => !!p && (state.mode !== 'folder' || p.startsWith(state.ws + '/my/'));
+  box.querySelectorAll('table').forEach(t => { const w = node('div', { class: 'tablewrap' }); t.replaceWith(w); w.append(t); });
+  box.querySelectorAll('img').forEach(img => {
+    const p = resolve(basePath, img.getAttribute('src') || '');
+    img.removeAttribute('src');
+    if (!allowed(p)) { img.remove(); return; }
+    source.url(p).then(u => img.setAttribute('src', u), () => img.remove());
+  });
+  box.querySelectorAll('a').forEach(a => {
+    const href = a.getAttribute('href') || '';
+    const p = resolve(basePath, href);
+    if (!p) { if (!/^https:\/\//i.test(href)) a.removeAttribute('href'); else a.setAttribute('rel', 'noopener'); return; }
+    if (!allowed(p)) { a.removeAttribute('href'); return; }
+    a.setAttribute('href', '#');
+    if (/\.(png|jpe?g|webp|gif)$/i.test(p)) {
+      a.classList.add('slide');
+      a.addEventListener('click', e => { e.preventDefault(); openSlide(p, a.textContent); });
+    } else {
+      a.addEventListener('click', e => { e.preventDefault(); followFile(p); });
+    }
+  });
+  target.append(box);
+}
+
+// A link to another Markdown file: open the lecture or X-ray it belongs to, if the library knows it.
+function followFile(path) {
+  for (const c of state.lib.courses) {
+    for (const l of c.lectures || []) if (path.startsWith(l.path + '/')) return show(c.slug, 'lectures', l.slug);
+    for (const x of c.xrays || []) if (path.startsWith(x.path + '/')) return show(c.slug, 'xrays', x.slug);
+  }
+}
+
+function course() { return (state.lib && state.lib.courses.find(c => c.slug === state.course)) || null; }
+
+function show(courseSlug, tab, item) {
+  state.course = courseSlug || null; state.tab = tab || 'lectures'; state.item = item || null; state.turns = [];
+  closeSlide();
+  dropImages();
+  el('app').classList.remove('open'); el('menu').setAttribute('aria-expanded', 'false');
+  render();
+  el('read').scrollTop = 0;
+}
+
+function renderNav() {
+  el('nav-home').hidden = !state.lib;
+  const box = el('nav-courses'); box.textContent = '';
+  for (const c of (state.lib ? state.lib.courses : [])) {
+    const b = node('button', { class: 'nav', type: 'button', on: { click: () => show(c.slug, 'lectures') } }, [
+      txt(c.title), node('small', { text: count((c.lectures || []).length, 'διάλεξη', 'διαλέξεις') })]);
+    if (c.slug === state.course) b.setAttribute('aria-current', 'true');
+    box.append(b);
+  }
+  if (state.course) el('nav-home').removeAttribute('aria-current'); else el('nav-home').setAttribute('aria-current', 'true');
+  renderFoot();
+}
+
+function renderFoot() {
+  const foot = el('foot'); foot.textContent = '';
+  el('refresh').hidden = state.mode !== 'folder';   // shown beside «Μαθήματα» only while the course list is folded away
+  if (state.mode === 'folder') {
+    foot.append(node('span', { text: 'Δείχνει τον φάκελο μελέτης σου στον υπολογιστή.' }));
+    foot.append(node('button', { class: 'quiet', type: 'button', text: 'Ανανέωση', on: { click: () => reload() } }));
+    foot.append(node('button', { class: 'quiet', type: 'button', text: 'Άνοιγμα φακέλου', on: { click: () => desktop.shell.openPath(state.ws + '/my').catch(() => {}) } }));
+  } else {
+    if (state.lib && state.lib.synced) foot.append(node('span', { text: 'Τελευταία ενημέρωση από τον υπολογιστή: ' + state.lib.synced }));
+    if (state.installOffer) foot.append(state.installOffer());
+  }
+}
+
+const TABS = [['lectures', 'Διαλέξεις'], ['xrays', 'Ακτινογραφίες'], ['learnings', 'Τι κρατάω'], ['glossary', 'Γλωσσάρι'], ['outline', 'Περίγραμμα']];
+
+async function render() {
+  renderNav();
+  const view = el('view'); view.textContent = '';
+  const c = course();
+  if (!c) return renderHome(view);
+  if (state.item) return state.tab === 'xrays' ? renderXray(view, c) : renderLecture(view, c);
+  el('crumb').textContent = c.title;
+  view.append(node('h1', { text: c.title }));
+  const tabs = node('div', { class: 'tabs', role: 'tablist' });
+  for (const [key, label] of TABS) {
+    tabs.append(node('button', { class: 'tab', type: 'button', role: 'tab', 'aria-selected': String(state.tab === key), on: { click: () => show(c.slug, key) } }, [txt(label)]));
+  }
+  view.append(tabs);
+  const body = node('div'); view.append(body);
+  if (state.tab === 'lectures') {
+    const grid = node('div', { class: 'cards' });
+    for (const l of c.lectures || []) {
+      const ready = l.ready !== false;
+      const kids = [node('b', { text: l.title }), node('span', { text: 'Διάλεξη ' + l.number + (l.pages ? ' · ' + count(l.pages, 'διαφάνεια', 'διαφάνειες') : '') })];
+      if (l.status) kids.push(node('span', { class: 'pill' + (ready ? ' ok' : ''), text: l.status }));
+      grid.append(node('button', { class: 'card', type: 'button', on: { click: () => show(c.slug, 'lectures', l.slug) } }, kids));
+    }
+    if (!(c.lectures || []).length) grid.append(node('p', { class: 'empty', text: 'Δεν υπάρχουν ακόμη διαλέξεις σε αυτό το μάθημα.' }));
+    body.append(grid);
+  } else if (state.tab === 'xrays') {
+    const grid = node('div', { class: 'cards' });
+    for (const x of c.xrays || []) {
+      const img = node('img', { alt: '' });
+      if (x.image) source.url(x.path + '/' + x.image).then(u => img.setAttribute('src', u), () => img.remove()); else img.remove();
+      grid.append(node('button', { class: 'card', type: 'button', on: { click: () => show(c.slug, 'xrays', x.slug) } }, [img, node('b', { text: x.title })]));
+    }
+    if (!(c.xrays || []).length) grid.append(node('p', { class: 'empty', text: 'Δεν υπάρχουν ακόμη ακτινογραφίες σε αυτό το μάθημα.' }));
+    body.append(grid);
+  } else {
+    const file = c.path + '/' + state.tab + '.md';
+    try { renderMarkdown(body, await source.text(file), file); }
+    catch (e) { body.append(node('p', { class: 'empty', text: 'Δεν υπάρχει ακόμη περιεχόμενο εδώ.' })); }
+  }
+}
+
+function renderHome(view) {
+  el('crumb').textContent = '';
+  view.append(node('h1', { text: 'Η μελέτη μου' }), node('p', { class: 'sub', text: 'Διάλεξε μάθημα για να δεις τις σημειώσεις, τις ακτινογραφίες και όσα έχεις κρατήσει.' }));
+  if (state.mode === 'folder') view.append(dropZone());
+  const grid = node('div', { class: 'cards' });
+  for (const k of state.lib.courses) {
+    grid.append(node('button', { class: 'card', type: 'button', on: { click: () => show(k.slug, 'lectures') } }, [
+      node('b', { text: k.title }),
+      node('span', { text: count((k.lectures || []).length, 'διάλεξη', 'διαλέξεις') + ' · ' + count((k.xrays || []).length, 'ακτινογραφία', 'ακτινογραφίες') })]));
+  }
+  if (!state.lib.courses.length) {
+    grid.append(node('p', { class: 'empty', text: state.mode === 'folder'
+      ? 'Δεν υπάρχουν ακόμη μαθήματα. Άνοιξε τον φάκελο μελέτης στο Claude και γράψε «ξεκίνα».'
+      : 'Εδώ θα βλέπεις ό,τι στέλνεις από τον υπολογιστή. Ακόμη δεν έχει σταλεί τίποτα: στο Claude του υπολογιστή, μέσα στον φάκελο μελέτης, γράψε «στείλε τις σημειώσεις μου στο iPad».' }));
+  }
+  view.append(grid);
+}
+
+// ----- New files (desktop app only): they go to the inbox of the study folder; Claude turns them into notes. -----
+const PHRASE = 'Νέα διάλεξη, φτιάξε σημειώσεις.';
+const XRAY_PHRASE = 'Δες αυτή την ακτινογραφία.';
+
+function dropZone() {
+  const wrap = node('div');
+  const zone = node('div', { class: 'drop', tabindex: '0', role: 'button', 'aria-label': 'Πρόσθεσε αρχεία: σύρε τα εδώ ή πάτησε για να διαλέξεις' });
+  const pick = node('input', { type: 'file', id: 'pick-files', multiple: '', accept: '.pdf,image/png,image/jpeg', hidden: '' });
+  zone.append(txt('Σύρε εδώ ένα PDF διάλεξης ή μια ακτινογραφία, ή πάτησε για να διαλέξεις αρχείο.'));
+  const msg = node('div', { class: 'error', id: 'drop-msg', 'aria-live': 'polite' });
+  const add = async files => {
+    let saved = 0;
+    const notes = [];
+    for (const f of files) {
+      if (!/\.(pdf|png|jpe?g)$/i.test(f.name)) { notes.push('Δέχομαι PDF και εικόνες (PNG, JPEG). Το «' + f.name + '» δεν προστέθηκε.'); continue; }
+      try {
+        const dir = state.ws + '/my/inbox';
+        await desktop.fs.mkdir(dir, { recursive: true });
+        const safe = f.name.replace(/[\/\\:]/g, '-');
+        let name = safe, n = 1;
+        while (await desktop.fs.exists(dir + '/' + name)) { n += 1; name = safe.replace(/(\.[^.]+)$/, ' (' + n + ')$1'); }
+        await desktop.fs.writeFile(dir + '/' + name, new Uint8Array(await f.arrayBuffer()));
+        saved += 1;
+      } catch (e) { notes.push('Το «' + f.name + '» δεν αποθηκεύτηκε: ' + errText(e)); }
+    }
+    if (saved) await reload();
+    (el('drop-msg') || msg).textContent = notes.join(' ');   // reload() draws a new drop zone: write into the one on screen
+  };
+  zone.addEventListener('click', () => pick.click());
+  zone.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick.click(); } });
+  pick.addEventListener('change', () => { add([...pick.files]); pick.value = ''; });
+  zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('over'); });
+  zone.addEventListener('dragleave', () => zone.classList.remove('over'));
+  zone.addEventListener('drop', e => { e.preventDefault(); zone.classList.remove('over'); add([...(e.dataTransfer ? e.dataTransfer.files : [])]); });
+  wrap.append(zone, pick, msg);
+
+  // What waits in the inbox, with the phrase that fits it: a PDF becomes notes, a single image is usually a film to read.
+  const waiting = (title, files, lines, phrase, copyLabel) => {
+    const box = node('div', { class: 'box' });
+    box.append(node('h2', { text: title }));
+    const ul = node('ul', { style: 'margin:0;padding-left:20px' });
+    for (const f of files) ul.append(node('li', { text: f }));
+    box.append(ul);
+    for (const t of lines) box.append(node('p', { text: t }));
+    const copied = node('span', { class: 'note', 'aria-live': 'polite' });
+    box.append(node('div', { class: 'row' }, [node('button', { class: 'quiet', type: 'button', text: copyLabel, on: { click: () => {
+      navigator.clipboard.writeText(phrase).then(() => { copied.textContent = 'Αντιγράφηκε.'; }, () => { copied.textContent = 'Δεν αντιγράφηκε· γράψε τη με το χέρι.'; });
+    } } }), copied]));
+    return box;
+  };
+  const inbox = (state.lib && state.lib.inbox) || [];
+  const isImage = f => /\.(png|jpe?g)$/i.test(f);
+  const images = inbox.filter(isImage), others = inbox.filter(f => !isImage(f));
+  if (others.length) wrap.append(waiting('Περιμένουν να γίνουν σημειώσεις', others,
+    ['Άνοιξε τον φάκελο μελέτης στο Claude και γράψε: «' + PHRASE + '» Μόλις τελειώσει, οι σημειώσεις εμφανίζονται στο μάθημά τους.'],
+    PHRASE, 'Αντιγραφή της φράσης'));
+  if (images.length) wrap.append(waiting('Εικόνες που περιμένουν', images, [
+    'Αν είναι ακτινογραφία, άνοιξε τον φάκελο μελέτης στο Claude και γράψε: «' + XRAY_PHRASE + '» Θα τη διαβάσετε μαζί και μετά εμφανίζεται στις «Ακτινογραφίες» του μαθήματος.',
+    'Αν είναι φωτογραφίες διαφανειών, γράψε: «' + PHRASE + '»',
+  ], XRAY_PHRASE, 'Αντιγραφή της φράσης για ακτινογραφία'));
+  return wrap;
+}
+
+async function renderLecture(view, c) {
+  const l = (c.lectures || []).find(x => x.slug === state.item);
+  if (!l) return show(c.slug, 'lectures');
+  el('crumb').textContent = c.title + ' › Διάλεξη ' + l.number;
+  const bar = node('div', { class: 'row', style: 'margin-bottom:12px' }, [node('button', { class: 'tab', type: 'button', on: { click: () => show(c.slug, 'lectures') } }, [txt('‹ ' + c.title)])]);
+  if (state.mode === 'folder') {
+    if (l.pdf) bar.append(node('button', { class: 'tab', type: 'button', text: 'Άνοιγμα του PDF', on: { click: () => desktop.shell.openPath(l.path + '/source.pdf').catch(() => {}) } }));
+    if (l.pages) bar.append(node('button', { class: 'tab', type: 'button', text: 'Διαφάνειες', on: { click: () => openSlide(l.path + '/slides/p' + String(1).padStart(l.pages > 999 ? 4 : 3, '0') + '.png', 'σ. 1') } }));
+  }
+  view.append(bar);
+  const body = node('div'); view.append(body);
+  const file = l.path + '/notes.md';
+  try { renderMarkdown(body, await source.text(file), file); }
+  catch (e) {
+    body.append(node('h1', { text: l.title }), node('p', { class: 'empty', text: state.mode === 'folder'
+      ? 'Αυτή η διάλεξη δεν έχει ακόμη σημειώσεις (' + (l.status || 'νέα') + '). Στο Claude γράψε «συνέχισε τη διάλεξη».'
+      : 'Οι σημειώσεις αυτής της διάλεξης δεν έχουν σταλεί ακόμη.' }));
+    return;
+  }
+  if (body.isConnected) view.append(askBox(c, l));   // he may have moved on while the notes were loading
+}
+
+async function renderXray(view, c) {
+  const x = (c.xrays || []).find(k => k.slug === state.item);
+  if (!x) return show(c.slug, 'xrays');
+  el('crumb').textContent = c.title + ' › Ακτινογραφία';
+  view.append(node('button', { class: 'tab', type: 'button', on: { click: () => show(c.slug, 'xrays') } }, [txt('‹ ' + c.title)]));
+  const body = node('div'); view.append(body);
+  const file = x.path + '/read.md';
+  // read.md starts with a few technical key: value lines under its title; the reader does not need them.
+  const tidy = t => t.replace(/^(# .*\n)((?:[a-z-]+: .*\n)+)/, '$1');
+  try { renderMarkdown(body, tidy(await source.text(file)), file); }
+  catch (e) { body.append(node('p', { class: 'empty', text: 'Η ανάγνωση αυτής της εικόνας δεν είναι διαθέσιμη εδώ.' })); }
+}
+
+// ----- Slide panel -----
+async function openSlide(path, label) {
+  state.slide = path;
+  const img = el('slide-img');
+  img.hidden = false; el('slide-missing').hidden = true; img.removeAttribute('src');
+  img.setAttribute('alt', 'Διαφάνεια ' + (label || ''));
+  img.classList.remove('zoom'); el('slide-zoom').setAttribute('aria-pressed', 'false');
+  const m = /p(\d+)\.[a-z]+$/i.exec(path);
+  el('slide-title').textContent = m ? 'Διαφάνεια ' + Number(m[1]) : 'Εικόνα';
+  el('slide').hidden = false; el('main').classList.add('with-slide');
+  try { const u = await source.url(path); if (state.slide === path) img.setAttribute('src', u); }
+  catch (e) { if (state.slide === path) { img.hidden = true; el('slide-missing').hidden = false; } }
+}
+function closeSlide() { state.slide = null; el('slide').hidden = true; el('main').classList.remove('with-slide'); }
+function stepSlide(d) {
+  if (!state.slide) return;
+  const m = /^(.*\/p)(\d+)(\.[a-z]+)$/i.exec(state.slide); if (!m) return;
+  const c = course(); const l = c && (c.lectures || []).find(x => state.slide.startsWith(x.path + '/'));
+  const max = l && l.pages ? l.pages : Infinity; const n = Number(m[2]) + d;
+  if (n < 1 || n > max) return;
+  openSlide(m[1] + String(n).padStart(m[2].length, '0') + m[3], 'σ. ' + n);
+}
+
+// ----- Questions (uses the viewer's own Claude plan; hidden where it is not available) -----
+function today() { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+
+// Turn the plain «(σ. 14)» references of an answer into slide links.
+// prefix is '' beside the notes and 'lectures/<slug>/' in learnings.md; tag names the lecture there («Δ07 »).
+function linkSlides(text, l, prefix, tag) {
+  const file = n => prefix + 'slides/p' + String(Number(n)).padStart(l.pages > 999 ? 4 : 3, '0') + '.png';
+  const known = n => Number(n) >= 1 && (!l.pages || Number(n) <= l.pages);
+  return text.replace(/\(σ\.\s*(\d[\d\s,–-]*)\)/g, (m, list) => '(' + list.replace(/\d+/g, n => known(n) ? '[' + tag + 'σ. ' + Number(n) + '](' + file(n) + ')' : 'σ. ' + Number(n)) + ')');
+}
+
+// Keep an answer on the course's "what I keep" page, under its own heading (desktop app only). Format: docs/formats.md.
+async function keepAnswer(c, l, q, a) {
+  const file = c.path + '/learnings.md';
+  // Each paragraph stays on its own indented line, so «Εκτός του υλικού σου:» is never run into what comes from his slides.
+  const lines = linkSlides(a.trim(), l, 'lectures/' + l.slug + '/', 'Δ' + l.number + ' ')
+    .replace(/[ \t]*((?:\*\*)?Εκτός του υλικού σου:)/g, '\n$1')
+    .split(/\n+/).map(s => s.replace(/^#+\s*/, '').trim()).filter(Boolean);
+  const entry = '- (' + today() + ') **' + q.replace(/\s+/g, ' ').trim() + '** — ' + lines.join('\n  ') + '\n';
+  const head = '## Απαντήσεις που κράτησα';
+  // Start a new page only when there is none. A read that fails throws and is shown: his page is never rebuilt from nothing.
+  let md;
+  if (await desktop.fs.exists(file)) md = await desktop.fs.readFile(file, 'utf8');
+  else md = '# Τι κρατάω: ' + c.title + '\n\n';
+  const at = md.indexOf(head);
+  if (at < 0) md = md.replace(/\s*$/, '\n\n') + head + '\n' + entry;
+  else { const end = md.indexOf('\n', at); const cut = end < 0 ? md.length : end + 1; md = md.slice(0, cut) + (end < 0 ? '\n' : '') + entry + md.slice(cut); }
+  await desktop.fs.writeFile(file, md, 'utf8');
+}
+
+function askBox(c, l) {
+  const box = node('section', { class: 'ask', 'aria-label': 'Ερώτηση για τη διάλεξη' });
+  const log = node('div', { class: 'stack' });
+  const label = node('label', { for: 'ask-text', text: 'Ρώτα για αυτή τη διάλεξη' });
+  const text = node('textarea', { id: 'ask-text', placeholder: 'Π.χ. Γιατί πέφτει το κλάσμα εξώθησης;' });
+  const err = node('div', { class: 'error', id: 'ask-error', 'aria-live': 'polite' });
+  text.setAttribute('aria-describedby', 'ask-error');
+  const send = node('button', { class: 'primary', type: 'button', text: 'Ρώτα' });
+  const note = node('span', { class: 'note', text: 'Αν έχεις ανοιχτή μια διαφάνεια, στέλνεται μαζί με την ερώτηση.' });
+  const controls = node('div', { class: 'row' }, [send, note]);
+  box.append(log, label, text, err, controls);
+  if (!state.sample) { box.hidden = true; claudeReady.then(() => { if (state.sample) box.hidden = false; }); }
+  text.addEventListener('input', () => { err.textContent = ''; });
+  send.addEventListener('click', async () => {
+    const q = text.value.trim();
+    if (!q) { err.textContent = 'Γράψε πρώτα την ερώτησή σου.'; return; }
+    send.disabled = true; err.textContent = '';
+    const turn = node('div', { class: 'turn' }, [node('p', { class: 'q', text: q }), node('p', { class: 'who', text: 'Απάντηση από τις σημειώσεις και τις διαφάνειες αυτής της διάλεξης' })]);
+    const out = node('div', { text: 'Σκέφτομαι…' }); turn.append(out); log.append(turn);
+    try {
+      const notes = await source.text(l.path + '/notes.md');
+      let digest = ''; try { digest = await source.text(l.path + '/digest.md'); } catch (e) { digest = ''; }
+      const rules = [
+        'Είσαι ο συμμελετητής ενός φοιτητή Ιατρικής. Απάντησε στα ελληνικά, σύντομα και καθαρά.',
+        'Απάντησε ΜΟΝΟ από το υλικό της διάλεξης που ακολουθεί. Μετά από κάθε ισχυρισμό γράψε τη διαφάνεια σε παρένθεση, π.χ. (σ. 14).',
+        'Ό,τι δεν προέρχεται από το υλικό γράψ’ το σε ξεχωριστή παράγραφο που αρχίζει με «Εκτός του υλικού σου:».',
+        'Αν το υλικό δεν απαντά στην ερώτηση, πες το καθαρά. Μην επινοείς.',
+        'Αν σου δοθεί εικόνα ακτινογραφίας ή άλλης απεικόνισης, η λεζάντα της διαφάνειας είναι η σωστή απάντηση· δικά σου ευρήματα γράφονται ως «Μόνο AI, μη επιβεβαιωμένο» και ποτέ ως διάγνωση.',
+      ].join('\n');
+      // The whole request has a size limit, and Greek takes two bytes a letter: trim the slide text of a very long lecture.
+      const size = s => new TextEncoder().encode(s).length;
+      let cap = 262144; try { cap = (await state.sample.limits()).maxPromptBytes || cap; } catch (e) { /* the documented limit */ }
+      const room = cap - 24000 - size(rules) - size(notes) - size(q);
+      if (size(digest) > room) {
+        while (digest && size(digest) > room) digest = digest.slice(0, Math.floor(digest.length * 0.9));
+        digest += '\n\n[Το υπόλοιπο κείμενο των διαφανειών δεν χώρεσε.]';
+      }
+      const material = '# Μάθημα: ' + c.title + '\n# Διάλεξη: ' + l.title + '\n\n## Σημειώσεις\n' + notes + '\n\n## Τι γράφει κάθε διαφάνεια\n' + digest;
+      const messages = [{ role: 'user', content: rules + '\n\n' + material + '\n\nΑπάντησε «έτοιμος».' }, { role: 'assistant', content: 'έτοιμος' }];
+      for (const t of state.turns.slice(-3)) messages.push({ role: 'user', content: t.q }, { role: 'assistant', content: t.a });
+      messages.push({ role: 'user', content: q });
+      const opts = { cache: false, onText: p => { out.textContent = p.text; } };
+      if (state.slide) {
+        try { const lim = await state.sample.limits(); if (lim && lim.images) opts.images = [await source.blob(state.slide)]; }
+        catch (e) { /* send the question without the image */ }
+      }
+      const res = await state.sample(messages, opts);
+      renderMarkdown(out, linkSlides(res.text, l, '', '') + (res.truncated ? '\n\n(Η απάντηση κόπηκε· ρώτα πιο συγκεκριμένα.)' : ''), l.path + '/notes.md');
+      state.turns.push({ q: q, a: res.text });
+      text.value = '';
+      if (state.mode === 'folder') {
+        const kept = node('span', { class: 'note', 'aria-live': 'polite' });
+        const keep = node('button', { class: 'quiet', type: 'button', text: 'Κράτα την απάντηση', on: { click: async () => {
+          keep.disabled = true;
+          try { await keepAnswer(c, l, q, res.text); kept.textContent = 'Μπήκε στο «Τι κρατάω».'; }
+          catch (e) { keep.disabled = false; kept.textContent = 'Δεν αποθηκεύτηκε: ' + errText(e); }
+        } } });
+        turn.append(node('div', { class: 'row', style: 'margin-top:8px' }, [keep, kept]));
+      }
+    } catch (e) {
+      turn.remove();
+      const code = e && e.code;
+      const gone = ['not_granted', 'sampling_disabled', 'not_declared', 'capability_disabled', 'capability_removed'].includes(code);
+      err.textContent = code === 'rate_limited' ? 'Έφτασες το όριο χρήσης. Δοκίμασε ξανά αργότερα.'
+        : gone ? 'Οι ερωτήσεις δεν είναι διαθέσιμες εδώ. Ρώτα στη συνομιλία σου με το Claude.'
+        : code === 'prompt_too_large' ? 'Αυτή η διάλεξη είναι πολύ μεγάλη για ερωτήσεις από εδώ. Ρώτα στη συνομιλία σου με το Claude.'
+        : code === 'session_expired' ? 'Χρειάζεται να συνδεθείς ξανά στο Claude και μετά να ξαναρωτήσεις.'
+        : 'Η ερώτηση δεν απαντήθηκε. Δοκίμασε ξανά.';
+      if (gone) { label.hidden = true; text.hidden = true; controls.hidden = true; }   // the message and earlier answers stay on screen
+    }
+    send.disabled = false;
+  });
+  return box;
+}
+
+// ---------- Starting up ----------
+const use = name => (window.claude && window.claude.use) ? window.claude.use(name).catch(() => null) : Promise.resolve(null);
+const within = (p, ms) => Promise.race([p, new Promise(r => setTimeout(() => r(undefined), ms))]);
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const claudeReady = use('sample').then(s => { state.sample = s || null; });
+
+function message(title, lines, actions) {
+  const view = el('view'); view.textContent = '';
+  el('crumb').textContent = '';
+  view.append(node('h1', { text: title }));
+  const box = node('div', { class: 'box' });
+  for (const t of lines) box.append(node('p', { text: t }));
+  if (actions && actions.length) box.append(node('div', { class: 'row' }, actions));
+  view.append(box);
+  return box;
+}
+const loading = () => { const view = el('view'); view.textContent = ''; view.append(node('p', { class: 'empty', text: 'Φόρτωση…' })); };
+
+// One scan at a time; a request made meanwhile runs one more pass.
+let reloading = null, reloadAgain = false;
+function reload() {
+  if (reloading) { reloadAgain = true; return reloading; }
+  reloading = (async () => {
+    try { do { reloadAgain = false; await reloadNow(); } while (reloadAgain); }
+    finally { reloading = null; }
+  })();
+  return reloading;
+}
+async function reloadNow() {
+  const where = [state.course, state.tab, state.item].join('|'), top = el('read').scrollTop;
+  let lib;
+  try { lib = await source.library(); }
+  catch (e) {
+    if (state.mode !== 'folder') { state.lib = { synced: '', courses: [] }; await render(); return; }
+    renderNav();
+    message('Δεν βρίσκω τον φάκελο μελέτης', [
+      'Ο φάκελος μελέτης δεν είναι διαθέσιμος αυτή τη στιγμή: ίσως μετακινήθηκε, ο δίσκος του δεν είναι συνδεδεμένος ή η εφαρμογή έχασε την άδεια για αρχεία. Η εφαρμογή δεν άλλαξε τίποτα στα αρχεία σου.',
+      'Αν τον μετακίνησες, γράψε στο Claude, μέσα στον φάκελο: «σύνδεσε την εφαρμογή μελέτης» και μετά πάτησε «Δοκίμασε ξανά».',
+    ], [node('button', { class: 'primary', type: 'button', text: 'Δοκίμασε ξανά', on: { click: async () => {
+      const ws = await findWorkspace(); if (ws) state.ws = ws; reload();
+    } } })]);
+    return;
+  }
+  dropImages();
+  state.lib = lib;
+  if (state.course && !course()) { state.course = null; state.item = null; }
+  await render();
+  if ([state.course, state.tab, state.item].join('|') === where) el('read').scrollTop = top;
+  if (state.slide) openSlide(state.slide, '');
+}
+
+// Coming back to the window: pick up new lectures, notes and inbox files, but never rebuild a page he is reading
+// (that would drop the answers on screen, close the open folds and lose his place). «Ανανέωση» stays available.
+function reading() {
+  const c = course();
+  if (!c) return false;
+  if (!state.item) return state.tab !== 'lectures' && state.tab !== 'xrays';
+  if (state.tab === 'xrays') return true;
+  const l = (c.lectures || []).find(x => x.slug === state.item);
+  return !!(l && l.ready);
+}
+const settled = () => state.mode !== 'folder' || !state.lib || !!state.slide || reading() || !!(el('ask-text') && el('ask-text').value) || !!el('ws-path');
+async function refreshOnReturn() {
+  if (settled() || reloading) return;
+  const before = JSON.stringify(state.lib);
+  let lib; try { lib = await folder.library(); } catch (e) { return; }
+  if (settled() || reloading || JSON.stringify(lib) === before) return;   // nothing new on disk: leave the page as it is
+  const top = el('read').scrollTop;
+  dropImages(); state.lib = lib;
+  if (state.course && !course()) { state.course = null; state.item = null; }
+  await render();
+  el('read').scrollTop = top;
+}
+
+// Desktop app: find the study folder, then show it.
+async function findWorkspace() {
+  const candidates = [];
+  try { const cfg = JSON.parse(await desktop.fs.readFile(CONFIG, 'utf8')); if (cfg && cfg.path) candidates.push(cfg.path); } catch (e) { /* not recorded yet */ }
+  try { const saved = localStorage.getItem('med-study-workspace'); if (saved) candidates.push(saved); } catch (e) { /* storage unavailable */ }
+  for (const p of candidates) { const c = clean(p); if (await isWorkspace(c)) return c; }
+  return null;
+}
+async function isWorkspace(p) {
+  try { return (await desktop.fs.exists(p + '/CLAUDE.md')) && (await desktop.fs.exists(p + '/docs/formats.md')); } catch (e) { return false; }
+}
+async function rememberWorkspace(p) {
+  try { localStorage.setItem('med-study-workspace', p); } catch (e) { /* storage unavailable */ }
+  try { await desktop.fs.mkdir('~/.med-study', { recursive: true }); await desktop.fs.writeFile(CONFIG, JSON.stringify({ path: p }) + '\n', 'utf8'); } catch (e) { /* the app still works this session */ }
+}
+
+function askForFolder(saved) {
+  const input = node('input', { class: 'field', id: 'ws-path', type: 'text', placeholder: 'π.χ. ~/Documents/Μελέτη', 'aria-describedby': 'ws-error' });
+  const err = node('div', { class: 'error', id: 'ws-error', 'aria-live': 'polite' });
+  const go = node('button', { class: 'primary', type: 'button', text: 'Σύνδεση' });
+  const retry = node('button', { class: 'quiet', type: 'button', text: 'Δοκίμασε ξανά', on: { click: async () => {
+    const ws = await findWorkspace();
+    if (ws) { await rememberWorkspace(ws); await startFolder(ws, saved); }
+    else err.textContent = 'Δεν τον βρήκα ακόμη. Περίμενε να απαντήσει το Claude και δοκίμασε ξανά.';
+  } } });
+  const box = message('Πού είναι ο φάκελος μελέτης σου;', [
+    'Ο πιο εύκολος τρόπος: γράψε στο Claude, μέσα στον φάκελο μελέτης σου, «σύνδεσε την εφαρμογή μελέτης». Όταν σου απαντήσει, γύρνα εδώ και πάτησε «Δοκίμασε ξανά».',
+    'Αλλιώς, γράψε εδώ τη διαδρομή του φακέλου που άνοιξες στο Claude όταν έστησες τον χώρο μελέτης.',
+  ]);
+  box.append(node('label', { for: 'ws-path', text: 'Φάκελος μελέτης' }), input, err, node('div', { class: 'row' }, [go, retry]));
+  input.addEventListener('input', () => { err.textContent = ''; });
+  const tryIt = async () => {
+    const p = clean(input.value.trim());
+    if (!p) { err.textContent = 'Γράψε πρώτα τη διαδρομή του φακέλου.'; return; }
+    if (!(await isWorkspace(p))) { err.textContent = 'Εκεί δεν βρήκα χώρο μελέτης. Έλεγξε τη διαδρομή.'; return; }
+    await rememberWorkspace(p); await startFolder(p, saved);
+  };
+  go.addEventListener('click', tryIt);
+  input.addEventListener('keydown', e => { if (e.key === 'Enter') tryIt(); });
+}
+
+let focusWired = false;
+async function startFolder(ws, saved) {
+  state.mode = 'folder'; state.ws = ws; source = folder;
+  restore(saved);
+  await reload();
+  if (saved && saved.slide) openSlide(saved.slide, '');
+  if (saved && saved.draft && el('ask-text')) el('ask-text').value = saved.draft;
+  if (focusWired) return;
+  focusWired = true;
+  addEventListener('focus', refreshOnReturn);
+}
+
+function restore(saved) {
+  if (!saved || !saved.course) return;
+  state.course = saved.course; state.tab = saved.tab || 'lectures'; state.item = saved.item || null;
+}
+
+async function startReader(saved) {
+  state.mode = 'reader'; source = reader;
+  try { state.lib = await reader.library(); }
+  catch (e) { state.lib = { synced: '', courses: [] }; }
+  restore(saved);
+  if (state.course && !course()) { state.course = null; state.item = null; }
+  await render();
+  if (saved && saved.slide) openSlide(saved.slide, '');
+  if (saved && saved.draft && el('ask-text')) el('ask-text').value = saved.draft;
+}
+
+function drawIcon() {
+  const c = document.createElement('canvas'); c.width = c.height = 256;
+  const g = c.getContext('2d');
+  g.fillStyle = '#0f6e63'; g.beginPath(); g.roundRect(8, 8, 240, 240, 52); g.fill();
+  g.fillStyle = '#ffffff';
+  g.beginPath(); g.moveTo(128, 84); g.lineTo(56, 64); g.lineTo(56, 180); g.lineTo(128, 200); g.closePath(); g.fill();
+  g.globalAlpha = 0.82;
+  g.beginPath(); g.moveTo(128, 84); g.lineTo(200, 64); g.lineTo(200, 180); g.lineTo(128, 200); g.closePath(); g.fill();
+  g.globalAlpha = 1;
+  return c.toDataURL('image/png');
+}
+
+// Outside the installed app: offer to install it, on the page that holds no published notes (the app's own page).
+async function installOffer() {
+  if (!desktop || !desktop.install || !state.lib || state.lib.courses.length) return;
+  let st; try { st = await desktop.install.state(); } catch (e) { return; }
+  const open = st === 'installed' && desktop.install.open;
+  if (!open && st !== 'available') return;
+  state.installOffer = () => {
+    const b = node('button', { class: 'quiet', type: 'button', text: open ? 'Άνοιγμα της εφαρμογής' : 'Εγκατάσταση ως εφαρμογή' });
+    b.addEventListener('click', () => { desktop.install[open ? 'open' : 'request']().catch(() => {}); });
+    return b;
+  };
+  renderFoot();
+  if (state.mode === 'reader' && !state.course) {
+    message('Η μελέτη μου', open ? [
+      'Η εφαρμογή μελέτης είναι ήδη εγκατεστημένη σε αυτόν τον υπολογιστή. Άνοιξέ τη για να δεις τον φάκελο μελέτης σου.',
+    ] : [
+      'Αυτή είναι η εφαρμογή μελέτης σου. Εγκατάστησέ τη για να ανοίγει σε δικό της παράθυρο και να δείχνει τον φάκελο μελέτης σου: μαθήματα, σημειώσεις, διαφάνειες και ακτινογραφίες.',
+    ], [state.installOffer()]);
+  }
+}
+
+let lateDesktop = null;   // the desktop tools, when they answered after start() had stopped waiting
+async function start(saved) {
+  saved = saved || {};
+  const asked = use('desktop');
+  desktop = lateDesktop || (await within(asked, 6000)) || null;
+  if (!desktop || !desktop.fs) {                 // iPad, browser, or the panel beside a chat
+    const waited = !desktop;
+    await startReader(saved);
+    installOffer();
+    if (waited) asked.then(d => {                // answered late: switch to what this view can really do
+      if (!d || lateDesktop) return;
+      lateDesktop = d;
+      if (d.fs) start(saved); else { desktop = d; installOffer(); }
+    });
+    return;
+  }
+  // Installed desktop app.
+  desktop.app.dock.setIcon(drawIcon()).catch(() => {});
+  // Set the window's size once. Calling this with options that differ from the window's own reloads the page.
+  desktop.window.getOptions().then(o => {
+    if (!o || !o.options || !Object.keys(o.options).length) return desktop.window.setOptions({ width: 1280, height: 800, minWidth: 720, minHeight: 520 });
+  }).catch(() => {});
+  // "unavailable" can also mean "not known yet", just after the window opens or a new version loads: ask a few times.
+  let perm = 'unavailable';
+  for (let i = 0; i < 8 && perm === 'unavailable'; i += 1) {
+    if (i) await sleep(1000);
+    try { perm = await desktop.permissions.state('full-access'); } catch (e) { perm = 'unavailable'; }
+  }
+  const connect = async () => {
+    loading();
+    const ws = await findWorkspace();
+    if (ws) { await rememberWorkspace(ws); await startFolder(ws, saved); } else askForFolder(saved);
+  };
+  const permissionsButton = primary => node('button', { class: primary ? 'primary' : 'quiet', type: 'button', text: 'Άδειες', on: { click: () => desktop.permissions.manage().then(() => { loading(); start(saved); }, () => {}) } });
+  if (perm === 'granted') return connect();
+  if (perm === 'prompt') {
+    const b = node('button', { class: 'primary', type: 'button', text: 'Σύνδεση με τον φάκελο μελέτης' });
+    b.addEventListener('click', async () => {
+      let r = {}; try { r = await desktop.permissions.request(['full-access']); } catch (e) { r = {}; }
+      if (r['full-access'] === 'granted') connect();
+      else message('Η εφαρμογή δεν έχει πρόσβαση στα αρχεία σου', ['Χωρίς αυτή την άδεια δεν μπορεί να δείξει τον φάκελο μελέτης σου.', 'Μπορείς να την αλλάξεις από τις Άδειες της εφαρμογής.'], [permissionsButton(false)]);
+    });
+    let again = false;
+    try { again = !!localStorage.getItem('med-study-workspace'); } catch (e) { /* storage unavailable */ }
+    message(again ? 'Η εφαρμογή ενημερώθηκε' : 'Καλώς ήρθες', again ? [
+      'Η εφαρμογή πήρε νέα έκδοση, γι’ αυτό χρειάζεται ξανά την άδειά σου για τα αρχεία.',
+      'Πάτησε το κουμπί και δώσε ξανά την άδεια.',
+    ] : [
+      'Η εφαρμογή δείχνει τον φάκελο μελέτης που έχεις στον υπολογιστή σου: μαθήματα, σημειώσεις, διαφάνειες και ακτινογραφίες.',
+      'Για να το κάνει, χρειάζεται την άδειά σου για τα αρχεία του υπολογιστή. Το παράθυρο που θα ανοίξει γράφει ότι η εφαρμογή μπορεί να αλλάζει αρχεία και να εκτελεί προγράμματα· αυτή η εφαρμογή μόνο διαβάζει τον φάκελο μελέτης σου και αποθηκεύει εκεί όσα ρίχνεις ή κρατάς.',
+      'Θα σου ζητήσει ξανά την άδεια μόνο όταν η ίδια η εφαρμογή πάρει νέα έκδοση.',
+    ], [b]);
+    return;
+  }
+  if (perm === 'denied') {
+    message('Η εφαρμογή δεν έχει πρόσβαση στα αρχεία σου', ['Για να δείξει τον φάκελο μελέτης σου χρειάζεται άδεια για αρχεία.'], [permissionsButton(true)]);
+    return;
+  }
+  message('Ο φάκελος μελέτης δεν άνοιξε', [
+    'Η εφαρμογή δεν μπορεί να ανοίξει τον φάκελο μελέτης αυτή τη στιγμή. Αν μόλις άνοιξε ή μόλις ενημερώθηκε, περίμενε λίγο και πάτησε «Δοκίμασε ξανά».',
+    'Αν δεν ανοίγει ούτε τότε: η εφαρμογή ανοίγει τα αρχεία σου μόνο όταν η σελίδα είναι δική σου, στον δικό σου λογαριασμό Claude. Στον φάκελο μελέτης γράψε στο Claude: «φτιάξε την εφαρμογή μελέτης».',
+  ], [node('button', { class: 'primary', type: 'button', text: 'Δοκίμασε ξανά', on: { click: () => { loading(); start(saved); } } })]);
+}
+
+// ----- Wiring -----
+el('nav-home').addEventListener('click', () => { if (state.lib) show(null); });
+el('refresh').addEventListener('click', () => { if (state.mode === 'folder') reload(); });
+el('menu').addEventListener('click', () => { const open = el('app').classList.toggle('open'); el('menu').setAttribute('aria-expanded', String(open)); });
+el('scrim').addEventListener('click', () => { el('app').classList.remove('open'); el('menu').setAttribute('aria-expanded', 'false'); });
+el('slide-close').addEventListener('click', closeSlide);
+el('slide-prev').addEventListener('click', () => stepSlide(-1));
+el('slide-next').addEventListener('click', () => stepSlide(1));
+el('slide-zoom').addEventListener('click', () => { const z = el('slide-img').classList.toggle('zoom'); el('slide-zoom').setAttribute('aria-pressed', String(z)); });
+el('slide-img').addEventListener('error', () => { el('slide-img').hidden = true; el('slide-missing').hidden = false; });
+document.addEventListener('keydown', e => {
+  if (e.target && /^(TEXTAREA|INPUT)$/.test(e.target.tagName)) return;
+  if (e.key === 'Escape') closeSlide();
+  if (e.key === 'ArrowLeft') stepSlide(-1);
+  if (e.key === 'ArrowRight') stepSlide(1);
+});
+addEventListener('dragover', e => e.preventDefault());
+addEventListener('drop', e => e.preventDefault());
+
+// A new version of the page reloads it. Remember where he was and what he had typed, and put it back.
+const hot = window.claude && window.claude.hot;
+if (hot && hot.snapshot) {
+  hot.snapshot(() => ({ course: state.course, tab: state.tab, item: state.item, slide: state.slide, draft: (el('ask-text') || {}).value || '' }));
+}
+if (hot && hot.ready) hot.ready(start); else start((hot && hot.data) || {});
+</script>
+</body>
+</html>

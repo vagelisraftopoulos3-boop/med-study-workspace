@@ -2,6 +2,7 @@
   "permissions": {
     "allow": [
       "Edit(/my/**)",
+      "Edit(~/.med-study/**)",
       "Bash(osascript -l JavaScript tools/pdf-pages-mac.js *)",
       "Bash(powershell.exe -NoProfile -ExecutionPolicy Bypass -File tools/pdf-pages-win.ps1 *)",
       "PowerShell(powershell.exe -NoProfile -ExecutionPolicy Bypass -File tools/pdf-pages-win.ps1 *)",

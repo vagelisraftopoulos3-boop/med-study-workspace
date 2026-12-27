@@ -350,12 +350,20 @@ Only when he asks.
 
 ---
 
-## iPad page
+## The study app and the iPad page
 
-Made by the `ipad` skill. The page itself is `tools/ipad/index.html`; it reads the files published beside it.
+One page file, `tools/app/index.html`, published to his own Claude account as two private pages. «Η μελέτη μου» (`app` skill) holds only that file; installed on his computer as an app it reads the study folder directly. «Η μελέτη μου (iPad)» (`ipad` skill) holds the same file plus a published copy of his notes, and is what he opens on the iPad. They are two pages because every publish gives a page a new version, and a new version of the app's page makes the installed app ask for file access again.
 
-- `my/ipad.json`: which page is his (`slug`, `url`) and what has been sent, so that later sends include only what changed.
-- `my/.ipad/library.json`: the index the page reads. It lists everything that is on the page after a send.
+- `~/.med-study/workspace.json`: outside the workspace, in his home folder. One line, `{ "path": "<absolute path of the workspace>" }`. It is how the installed app finds the study folder.
+- `my/page.json`: his pages. `"app"` and `"ipad"` each hold `slug`, `url` and `page-version` (the workspace `VERSION` whose `tools/app/index.html` is published there); `"ipad"` also holds `sent`, what has been sent, so that later sends include only what changed. Either entry may be missing.
+
+```json
+{
+  "app":  { "slug": "…", "url": "…", "page-version": "1.1.0" },
+  "ipad": { "slug": "…", "url": "…", "page-version": "1.1.0", "sent": { "kardiologia/lectures/07-kardiaki-aneparkeia": { "notes": "2026-12-27", "slides": true } } }
+}
+```
+- `my/.ipad/library.json`: the index the iPad page reads. It lists everything that is on that page after a send.
 
 ```json
 {
