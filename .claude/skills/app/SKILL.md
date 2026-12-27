@@ -5,7 +5,7 @@ description: Set up the student's study app, a real window on his computer that 
 
 # The study app
 
-The study app is his private page «Η μελέτη μου», installed from the Claude desktop app as an app with its own window and icon. Installed, it reads the study folder directly: courses, lectures with their notes and slides, X-rays, glossary and what he kept. He can drop new files into it and ask about the open lecture. Making notes from a new lecture still happens here in Claude; the app is where he sees and uses what is made. It does not show revision sheets, book notes or practice files; for those he uses the links you give him.
+The study app is his private page «Η μελέτη μου», installed from the Claude desktop app as an app with its own window and icon. Installed, it reads the study folder directly: courses, lectures with their notes and slides, X-rays, glossary and what he kept. He can drop new files into it and ask from the question bar at the bottom of every screen, which answers from where he is: the open lecture or X-ray, the whole course, or, on the home screen, the course outlines only. Making notes from a new lecture still happens here in Claude; the app is where he sees and uses what is made. It does not show revision sheets, book notes or practice files; for those he uses the links you give him.
 
 Speak Greek, briefly. Before anything that publishes or writes outside the study folder, tell him in one sentence what it does.
 

@@ -6,7 +6,7 @@ argument-hint: "[μάθημα ή διάλεξη]"
 
 # The iPad reading page
 
-The workspace itself only runs on his computer. This skill publishes a copy of his notes, slides and X-rays to a **private page** on his own Claude account, «Η μελέτη μου (iPad)», laid out per course. It looks and works like the study app on his computer (`app` skill), but it is a separate page: every send gives a page a new version, and a new version of the app's own page would make the installed app ask for file access again. He opens it in the Claude app on the iPad (or in a browser), reads, taps a page reference to see the slide, and can ask questions about the open lecture. Material goes in on the computer; the iPad is for reading and asking.
+The workspace itself only runs on his computer. This skill publishes a copy of his notes, slides and X-rays to a **private page** on his own Claude account, «Η μελέτη μου (iPad)», laid out per course. It looks and works like the study app on his computer (`app` skill), but it is a separate page: every send gives a page a new version, and a new version of the app's own page would make the installed app ask for file access again. He opens it in the Claude app on the iPad (or in a browser), reads, taps a page reference to see the slide, and can ask from the question bar at the bottom of every screen (it answers from the open lecture or X-ray, the open course, or, on the home screen, the course outlines). Material goes in on the computer; the iPad is for reading and asking.
 
 Speak Greek. Arguments, if any: $ARGUMENTS
 
@@ -68,4 +68,4 @@ In Greek, short:
 
 - the link to the page, and that on the iPad he finds it in the Claude app among his artifacts, under the name «Η μελέτη μου (iPad)»;
 - what was sent this time;
-- the first time only: that the page is private to his account, that he can ask about a lecture at the bottom of its notes (the first question asks his permission, and questions count against his Claude plan), and that new notes reach the iPad when he says «στείλε τις σημειώσεις μου στο iPad», and that notes from books, revision sheets and practice files are not on the page yet and stay on the computer.
+- the first time only: that the page is private to his account, that he can ask from the bar at the bottom of every screen, about whatever he has open (the first question asks his permission, and questions count against his Claude plan), and that new notes reach the iPad when he says «στείλε τις σημειώσεις μου στο iPad», and that notes from books, revision sheets and practice files are not on the page yet and stay on the computer.

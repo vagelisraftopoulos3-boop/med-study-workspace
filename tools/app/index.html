@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Η μελέτη μου</title>
-<meta name="claude:search" content="A private study space for a medical student, in Greek. Installed as a desktop app it shows the student's own study folder: courses and, inside each, lectures with notes, slides, X-rays, a glossary and saved learnings, and it accepts new lecture files. Tapping a page reference opens the slide beside the notes, and a question box answers from the open lecture. On a tablet it works as a reader. Dark, calm layout with a course sidebar, like a notes app.">
+<meta name="claude:search" content="A private study space for a medical student, in Greek. Installed as a desktop app it shows the student's own study folder: courses and, inside each, lectures with notes, slides, X-rays, a glossary and saved learnings, and it accepts new lecture files. Tapping a page reference opens the slide beside the notes, and a question bar at the bottom of every screen answers from the lecture, X-ray or course that is open. On a tablet it works as a reader. Dark, calm layout with a course sidebar, like a notes app.">
 <script type="application/json" id="claude-artifacts-manifest">{"permissions": ["full-access"]}</script>
 <style>
 :root {
@@ -50,8 +50,11 @@ button:focus-visible, a:focus-visible, textarea:focus-visible, input:focus-visib
 .nav[aria-current="true"] { background: var(--accent-wash); color: var(--accent); font-weight: 600; }
 .nav small { display: block; color: var(--ink-soft); font-weight: 400; font-size: 13px; }
 .foot { margin-top: auto; padding: 12px 10px 0; font-size: 13px; color: var(--ink-soft); display: flex; flex-direction: column; gap: 8px; }
-.main { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); min-width: 0; min-height: 0; }
+.main { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; min-width: 0; min-height: 0; }
 .main.with-slide { grid-template-columns: minmax(0, 1fr) minmax(320px, 46%); }
+.read { grid-column: 1; grid-row: 1; }
+.dock { grid-column: 1; grid-row: 2; }
+.slide { grid-column: 2; grid-row: 1 / span 2; }
 .read { overflow-y: auto; min-height: 0; padding: 22px clamp(16px, 4vw, 44px) 80px; }
 .topbar { display: flex; gap: 10px; align-items: center; margin-bottom: 14px; }
 .menu { display: none; border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; min-height: 40px; background: var(--panel); }
@@ -102,9 +105,14 @@ button.card:hover { border-color: var(--accent); }
 .slidebody { flex: 1; overflow: auto; padding: 12px; display: flex; align-items: flex-start; justify-content: center; }
 .slidebody img { width: 100%; height: auto; border-radius: 6px; background: #fff; }
 .slidebody img.zoom { width: 200%; max-width: none; }
-.ask { margin: 30px 0 0; padding-top: 16px; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 10px; }
-.ask label { font-weight: 600; }
-.ask textarea { width: 100%; min-height: 76px; resize: vertical; font: inherit; color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; }
+.dock { border-top: 1px solid var(--line); background: var(--panel); padding: 10px clamp(16px, 4vw, 44px) 12px; display: flex; flex-direction: column; gap: 10px; min-height: 0; }
+.docklog { max-height: 42vh; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; width: 100%; max-width: 68ch; margin: 0 auto; }
+.docklog .turn { background: var(--page); }
+.dockbar { width: 100%; max-width: 68ch; margin: 0 auto; display: flex; flex-direction: column; gap: 6px; }
+.dockbar .row { flex-wrap: nowrap; }
+.dockbar label { flex: 1; min-width: 0; }
+.dock textarea { flex: 1; min-width: 0; min-height: 44px; max-height: 140px; resize: none; font: inherit; color: var(--ink); background: var(--page); border: 1px solid var(--line); border-radius: 8px; padding: 9px 12px; }
+.small { font-size: 13px; min-height: 30px; padding: 3px 10px; white-space: nowrap; }
 .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
 .stack { display: flex; flex-direction: column; gap: 10px; }
 .primary { background: var(--accent); color: var(--page); border-radius: 8px; padding: 9px 16px; min-height: 42px; font-weight: 600; }
@@ -124,8 +132,10 @@ button.card:hover { border-color: var(--accent); }
   .menu { display: inline-flex; align-items: center; }
 }
 @media (max-width: 820px) {
-  .main.with-slide { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) minmax(0, 46%); }
-  .slide { border-left: 0; border-top: 1px solid var(--line); }
+  .main.with-slide { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(160px, 1fr) minmax(0, 40%) auto; }
+  .main.with-slide .docklog { max-height: 22vh; }
+  .main.with-slide .slide { grid-column: 1; grid-row: 2; border-left: 0; border-top: 1px solid var(--line); }
+  .main.with-slide .dock { grid-row: 3; }
 }
 @media (prefers-reduced-motion: reduce) { .side { transition: none; } }
 </style>
@@ -149,6 +159,20 @@ button.card:hover { border-color: var(--accent); }
       </div>
       <div class="col" id="view"><p class="empty">Φόρτωση…</p></div>
     </main>
+    <section class="dock" id="dock" hidden aria-label="Ερώτηση">
+      <div class="docklog" id="dock-log" hidden></div>
+      <div class="dockbar">
+        <div class="row">
+          <label class="note" id="dock-scope" for="ask-text">Ρωτάς για: όλα τα μαθήματά σου · μόνο από τα περιγράμματα</label>
+          <button class="quiet small" id="dock-toggle" type="button" hidden aria-expanded="true">Απόκρυψη απαντήσεων</button>
+        </div>
+        <div class="row" id="dock-controls">
+          <textarea id="ask-text" rows="1" aria-describedby="ask-error" placeholder="Γράψε μια ερώτηση…"></textarea>
+          <button class="primary" id="ask-send" type="button">Ρώτα</button>
+        </div>
+        <div class="error" id="ask-error" aria-live="polite"></div>
+      </div>
+    </section>
     <aside class="slide" id="slide" hidden aria-label="Διαφάνεια">
       <div class="slidebar">
         <button class="icon" id="slide-prev" type="button" aria-label="Προηγούμενη διαφάνεια">‹</button>
@@ -165,7 +189,7 @@ button.card:hover { border-color: var(--accent); }
 <script src="https://cdn.jsdelivr.net/npm/marked@9.1.6/marked.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/dompurify@3.5.0/dist/purify.min.js"></script>
 <script>
-// One page, two ways to get the student's material.
+// One page, two ways to get the student's material. A question bar at the bottom works on every screen.
 //
 //   Installed as a desktop app (tools the Claude desktop app provides): it reads his study folder
 //   directly, so what he sees is always what is on disk. Layout of that folder: docs/formats.md.
@@ -335,7 +359,7 @@ function followFile(path) {
 function course() { return (state.lib && state.lib.courses.find(c => c.slug === state.course)) || null; }
 
 function show(courseSlug, tab, item) {
-  state.course = courseSlug || null; state.tab = tab || 'lectures'; state.item = item || null; state.turns = [];
+  state.course = courseSlug || null; state.tab = tab || 'lectures'; state.item = item || null;
   closeSlide();
   dropImages();
   el('app').classList.remove('open'); el('menu').setAttribute('aria-expanded', 'false');
@@ -354,6 +378,7 @@ function renderNav() {
   }
   if (state.course) el('nav-home').removeAttribute('aria-current'); else el('nav-home').setAttribute('aria-current', 'true');
   renderFoot();
+  updateDock();
 }
 
 function renderFoot() {
@@ -513,7 +538,6 @@ async function renderLecture(view, c) {
       : 'Οι σημειώσεις αυτής της διάλεξης δεν έχουν σταλεί ακόμη.' }));
     return;
   }
-  if (body.isConnected) view.append(askBox(c, l));   // he may have moved on while the notes were loading
 }
 
 async function renderXray(view, c) {
@@ -539,10 +563,11 @@ async function openSlide(path, label) {
   const m = /p(\d+)\.[a-z]+$/i.exec(path);
   el('slide-title').textContent = m ? 'Διαφάνεια ' + Number(m[1]) : 'Εικόνα';
   el('slide').hidden = false; el('main').classList.add('with-slide');
+  updateDock();
   try { const u = await source.url(path); if (state.slide === path) img.setAttribute('src', u); }
   catch (e) { if (state.slide === path) { img.hidden = true; el('slide-missing').hidden = false; } }
 }
-function closeSlide() { state.slide = null; el('slide').hidden = true; el('main').classList.remove('with-slide'); }
+function closeSlide() { state.slide = null; el('slide').hidden = true; el('main').classList.remove('with-slide'); updateDock(); }
 function stepSlide(d) {
   if (!state.slide) return;
   const m = /^(.*\/p)(\d+)(\.[a-z]+)$/i.exec(state.slide); if (!m) return;
@@ -552,25 +577,128 @@ function stepSlide(d) {
   openSlide(m[1] + String(n).padStart(m[2].length, '0') + m[3], 'σ. ' + n);
 }
 
-// ----- Questions (uses the viewer's own Claude plan; hidden where it is not available) -----
+// ----- Questions, from any screen (uses the viewer's own Claude plan; hidden where that is not available) -----
 function today() { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+const bytes = s => new TextEncoder().encode(s).length;
+// The whole request has a size limit, and Greek takes two bytes a letter: cut what does not fit and say so.
+function fit(text, room) {
+  if (room <= 0) return '';
+  if (bytes(text) <= room) return text;
+  let t = text;
+  while (t && bytes(t) > room) t = t.slice(0, Math.floor(t.length * 0.9));
+  return t + '\n\n[Το υπόλοιπο δεν χώρεσε.]';
+}
+const slideFile = (l, n) => 'slides/p' + String(Number(n)).padStart(l.pages > 999 ? 4 : 3, '0') + '.png';
+const knownSlide = (l, n) => Number(n) >= 1 && (!l.pages || Number(n) <= l.pages);
 
-// Turn the plain «(σ. 14)» references of an answer into slide links.
+// Turn the plain «(σ. 14)» references of an answer about one lecture into slide links.
 // prefix is '' beside the notes and 'lectures/<slug>/' in learnings.md; tag names the lecture there («Δ07 »).
 function linkSlides(text, l, prefix, tag) {
-  const file = n => prefix + 'slides/p' + String(Number(n)).padStart(l.pages > 999 ? 4 : 3, '0') + '.png';
-  const known = n => Number(n) >= 1 && (!l.pages || Number(n) <= l.pages);
-  return text.replace(/\(σ\.\s*(\d[\d\s,–-]*)\)/g, (m, list) => '(' + list.replace(/\d+/g, n => known(n) ? '[' + tag + 'σ. ' + Number(n) + '](' + file(n) + ')' : 'σ. ' + Number(n)) + ')');
+  return text.replace(/\(σ\.\s*(\d[\d\s,–-]*)\)/g, (m, list) => '(' + list.replace(/\d+/g, n => knownSlide(l, n) ? '[' + tag + 'σ. ' + Number(n) + '](' + prefix + slideFile(l, n) + ')' : 'σ. ' + Number(n)) + ')');
+}
+// The same for an answer about a whole course, whose references name the lecture: «(Δ07 σ. 14)».
+function linkCourse(text, c) {
+  return text.replace(/\(Δ\s*(\d+)[\s,]*σ\.\s*(\d[\d\s,–-]*)\)/g, (m, num, list) => {
+    const l = (c.lectures || []).find(x => Number(x.number) === Number(num));
+    if (!l) return m;
+    return '(' + list.replace(/\d+/g, n => knownSlide(l, n) ? '[Δ' + l.number + ' σ. ' + Number(n) + '](lectures/' + l.slug + '/' + slideFile(l, n) + ')' : 'σ. ' + Number(n)) + ')';
+  });
+}
+
+// What a question is about depends on the screen he is on.
+function scope() {
+  const c = course();
+  if (!c) return { kind: 'all', label: 'όλα τα μαθήματά σου · μόνο από τα περιγράμματα' };
+  if (state.item && state.tab === 'xrays') {
+    const x = (c.xrays || []).find(k => k.slug === state.item);
+    if (x) return { kind: 'xray', c: c, x: x, label: c.title + ' · ακτινογραφία' };
+  }
+  if (state.item && state.tab === 'lectures') {
+    const l = (c.lectures || []).find(k => k.slug === state.item);
+    if (l && l.ready !== false) return { kind: 'lecture', c: c, l: l, label: c.title + ' · Διάλεξη ' + l.number };
+  }
+  return { kind: 'course', c: c, label: c.title };
+}
+const scopeKey = sc => [sc.kind, sc.c ? sc.c.slug : '', sc.l ? sc.l.slug : '', sc.x ? sc.x.slug : ''].join('|');
+const plain = md => md.replace(/!?\[([^\]]*)\]\([^)]*\)/g, '$1');   // links become their text, so the model does not copy them
+const optional = async path => { try { return await source.text(path); } catch (e) { return ''; } };
+
+const COMMON_RULES = [
+  'Είσαι ο συμμελετητής ενός φοιτητή Ιατρικής. Απάντησε στα ελληνικά, σύντομα και καθαρά.',
+  'Απάντησε ΜΟΝΟ από το υλικό του που ακολουθεί.',
+  'Ό,τι δεν προέρχεται από το υλικό γράψ’ το σε ξεχωριστή παράγραφο που αρχίζει με «Εκτός του υλικού σου:».',
+  'Αν το υλικό δεν απαντά στην ερώτηση, πες το καθαρά. Μην επινοείς.',
+  'Αν σου δοθεί εικόνα ακτινογραφίας ή άλλης απεικόνισης (ΗΚΓ, CT, MRI, υπέρηχος, ιστολογία), η λεζάντα της πηγής είναι η σωστή απάντηση· ό,τι διαβάζεις εσύ από την εικόνα γράφεται σε ξεχωριστή παράγραφο που αρχίζει με «Μόνο AI, μη επιβεβαιωμένο:», ποτέ ως διάγνωση και χωρίς ποσοστά βεβαιότητας. Για κάθε τέτοιο εύρημα πες τι θα το επιβεβαίωνε ή θα το απέκλειε, και ότι όσα δεν αναφέρεις δεν αποκλείονται. Τη θέση τη λες «αριστερά/δεξιά της εικόνας»· την πλευρά του ασθενούς τη λες μόνο αν το υλικό γράφει (γραμμή «side-marker») σε ποια άκρη βρίσκεται ο δείκτης πλευράς, ποτέ από δική σου ανάγνωση του δείκτη.',
+];
+function rulesFor(sc) {
+  const cite = sc.kind === 'lecture' ? 'Μετά από κάθε ισχυρισμό γράψε τη διαφάνεια σε παρένθεση, π.χ. (σ. 14), ως απλό κείμενο και όχι ως σύνδεσμο.'
+    : sc.kind === 'course' ? 'Μετά από κάθε ισχυρισμό γράψε τη διάλεξη και τη διαφάνεια σε παρένθεση, ακριβώς έτσι: (Δ07 σ. 14), ως απλό κείμενο και όχι ως σύνδεσμο. Αριθμό διαφάνειας γράφεις μόνο αν τον βλέπεις στις σημειώσεις που ακολουθούν· για ό,τι προέρχεται μόνο από το περίγραμμα γράψε σκέτη τη διάλεξη, π.χ. (Δ07), και πες του ότι για λεπτομέρειες χρειάζεται να ανοίξει εκείνη τη διάλεξη.'
+    : sc.kind === 'all' ? 'Έχεις μόνο τα περιγράμματα των μαθημάτων του. Πες σε ποιο μάθημα και ποια διάλεξη καλύπτεται αυτό που ρωτά, και ό,τι λένε τα περιγράμματα γι’ αυτό. Για λεπτομέρειες πες του να ανοίξει εκείνη τη διάλεξη και να ρωτήσει εκεί.'
+    : 'Απάντησε με βάση την ανάγνωση αυτής της εικόνας που ακολουθεί. Η ενότητα «Από τη λεζάντα» είναι η σωστή απάντηση· αν γράφει «Δεν υπάρχει λεζάντα.», επιβεβαιωμένη απάντηση δεν υπάρχει και πες το.';
+  return COMMON_RULES.concat([cite]).join('\n');
+}
+
+// Gather his material for the question, within the room there is. Returns the text, what it covers, and an image to send, if any.
+async function material(sc, q, room, signal) {
+  if (sc.kind === 'lecture') {
+    const notes = plain(await source.text(sc.l.path + '/notes.md'));
+    const head = '# Μάθημα: ' + sc.c.title + '\n# Διάλεξη ' + sc.l.number + ': ' + sc.l.title + '\n\n## Σημειώσεις\n';
+    const digest = fit(await optional(sc.l.path + '/digest.md'), room - bytes(head) - bytes(notes) - 200);
+    return { text: head + fit(notes, room - bytes(head)) + (digest ? '\n\n## Τι γράφει κάθε διαφάνεια\n' + digest : ''), from: sc.label, image: state.slide || null };
+  }
+  if (sc.kind === 'xray') {
+    const read = await source.text(sc.x.path + '/read.md');
+    return { text: '# Μάθημα: ' + sc.c.title + '\n\n' + fit(read, room - 200), from: sc.label, image: sc.x.image ? sc.x.path + '/' + sc.x.image : null };
+  }
+  if (sc.kind === 'all') {
+    let text = '', left = room;
+    for (const c of state.lib.courses) {
+      const part = '# Μάθημα: ' + c.title + '\n' + fit(await optional(c.path + '/outline.md'), Math.floor(room / Math.max(1, state.lib.courses.length)) - 200) + '\n\n';
+      if (bytes(part) > left) break;
+      text += part; left -= bytes(part);
+    }
+    return { text: text, from: 'τα περιγράμματα των μαθημάτων σου', image: null };
+  }
+  // A whole course: all its notes if they fit; otherwise first find the lectures that matter for this question.
+  const c = sc.c, ready = (c.lectures || []).filter(l => l.ready !== false);
+  const outline = await optional(c.path + '/outline.md');
+  const head = '# Μάθημα: ' + c.title + '\n\n## Περίγραμμα\n' + fit(outline, Math.floor(room / 4)) + '\n\n';
+  const notes = [];
+  for (const l of ready) notes.push({ l: l, text: '## Διάλεξη ' + l.number + ': ' + l.title + '\n' + plain(await optional(l.path + '/notes.md')) + '\n\n' });
+  let chosen = notes;
+  if (bytes(head) + notes.reduce((n, x) => n + bytes(x.text), 0) > room) {
+    chosen = [];
+    try {
+      const pick = await state.sample('Ένας φοιτητής ρωτά για το μάθημα «' + c.title + '». Οι ερωτήσεις του με τη σειρά (η τελευταία είναι η τωρινή):\n' + state.turns.slice(-2).map(t => t.q).concat([q]).join('\n')
+        + '\n\nΟι διαλέξεις του μαθήματος:\n' + ready.map(l => l.number + ': ' + l.title).join('\n')
+        + '\n\nΤο περίγραμμα του μαθήματος:\n' + fit(outline, 60000)
+        + '\n\nΓράψε ΜΟΝΟ τους αριθμούς των διαλέξεων (το πολύ τρεις) που χρειάζονται για να απαντηθεί η τωρινή ερώτηση, χωρισμένους με κόμμα, π.χ. 03, 07. Αν καμία δεν ταιριάζει, γράψε 0.', { cache: false, signal: signal });
+      const wanted = (pick.text.match(/\d+/g) || []).map(Number);
+      chosen = notes.filter(x => wanted.includes(Number(x.l.number))).slice(0, 3);
+    } catch (e) { if (signal && signal.aborted) throw e; chosen = []; }
+  }
+  let text = head, left = room - bytes(head);
+  const used = [];
+  for (const x of chosen) {
+    const part = fit(x.text, left);
+    if (!part) break;
+    text += part; left -= bytes(part); used.push(x.l.number);
+  }
+  const from = used.length === ready.length && ready.length ? c.title + ' (όλες οι διαλέξεις)'
+    : used.length ? c.title + ' · ' + (used.length === 1 ? 'διάλεξη ' : 'διαλέξεις ') + used.join(', ')
+    : c.title + ' (μόνο το περίγραμμα)';
+  return { text: text, from: from, image: null };
 }
 
 // Keep an answer on the course's "what I keep" page, under its own heading (desktop app only). Format: docs/formats.md.
-async function keepAnswer(c, l, q, a) {
+// linked is the answer with its references already written as links relative to the course folder.
+async function keepAnswer(c, q, linked) {
   const file = c.path + '/learnings.md';
   // Each paragraph stays on its own indented line, so «Εκτός του υλικού σου:» is never run into what comes from his slides.
-  const lines = linkSlides(a.trim(), l, 'lectures/' + l.slug + '/', 'Δ' + l.number + ' ')
-    .replace(/[ \t]*((?:\*\*)?Εκτός του υλικού σου:)/g, '\n$1')
+  const lines = linked.trim().replace(/[ \t]*((?:\*\*)?Εκτός του υλικού σου:)/g, '\n$1')
     .split(/\n+/).map(s => s.replace(/^#+\s*/, '').trim()).filter(Boolean);
-  const entry = '- (' + today() + ') **' + q.replace(/\s+/g, ' ').trim() + '** — ' + lines.join('\n  ') + '\n';
+  // A blank line before that paragraph, because a single line break is not a new paragraph when the page is shown.
+  const entry = '- (' + today() + ') **' + q.replace(/\s+/g, ' ').trim() + '** — ' + lines.join('\n  ').replace(/\n  ((?:\*\*)?Εκτός του υλικού σου:)/g, '\n\n  $1') + '\n';
   const head = '## Απαντήσεις που κράτησα';
   // Start a new page only when there is none. A read that fails throws and is shown: his page is never rebuilt from nothing.
   let md;
@@ -582,86 +710,107 @@ async function keepAnswer(c, l, q, a) {
   await desktop.fs.writeFile(file, md, 'utf8');
 }
 
-function askBox(c, l) {
-  const box = node('section', { class: 'ask', 'aria-label': 'Ερώτηση για τη διάλεξη' });
-  const log = node('div', { class: 'stack' });
-  const label = node('label', { for: 'ask-text', text: 'Ρώτα για αυτή τη διάλεξη' });
-  const text = node('textarea', { id: 'ask-text', placeholder: 'Π.χ. Γιατί πέφτει το κλάσμα εξώθησης;' });
-  const err = node('div', { class: 'error', id: 'ask-error', 'aria-live': 'polite' });
-  text.setAttribute('aria-describedby', 'ask-error');
-  const send = node('button', { class: 'primary', type: 'button', text: 'Ρώτα' });
-  const note = node('span', { class: 'note', text: 'Αν έχεις ανοιχτή μια διαφάνεια, στέλνεται μαζί με την ερώτηση.' });
-  const controls = node('div', { class: 'row' }, [send, note]);
-  box.append(log, label, text, err, controls);
-  if (!state.sample) { box.hidden = true; claudeReady.then(() => { if (state.sample) box.hidden = false; }); }
-  text.addEventListener('input', () => { err.textContent = ''; });
-  send.addEventListener('click', async () => {
-    const q = text.value.trim();
-    if (!q) { err.textContent = 'Γράψε πρώτα την ερώτησή σου.'; return; }
-    send.disabled = true; err.textContent = '';
-    const turn = node('div', { class: 'turn' }, [node('p', { class: 'q', text: q }), node('p', { class: 'who', text: 'Απάντηση από τις σημειώσεις και τις διαφάνειες αυτής της διάλεξης' })]);
-    const out = node('div', { text: 'Σκέφτομαι…' }); turn.append(out); log.append(turn);
-    try {
-      const notes = await source.text(l.path + '/notes.md');
-      let digest = ''; try { digest = await source.text(l.path + '/digest.md'); } catch (e) { digest = ''; }
-      const rules = [
-        'Είσαι ο συμμελετητής ενός φοιτητή Ιατρικής. Απάντησε στα ελληνικά, σύντομα και καθαρά.',
-        'Απάντησε ΜΟΝΟ από το υλικό της διάλεξης που ακολουθεί. Μετά από κάθε ισχυρισμό γράψε τη διαφάνεια σε παρένθεση, π.χ. (σ. 14).',
-        'Ό,τι δεν προέρχεται από το υλικό γράψ’ το σε ξεχωριστή παράγραφο που αρχίζει με «Εκτός του υλικού σου:».',
-        'Αν το υλικό δεν απαντά στην ερώτηση, πες το καθαρά. Μην επινοείς.',
-        'Αν σου δοθεί εικόνα ακτινογραφίας ή άλλης απεικόνισης, η λεζάντα της διαφάνειας είναι η σωστή απάντηση· δικά σου ευρήματα γράφονται ως «Μόνο AI, μη επιβεβαιωμένο» και ποτέ ως διάγνωση.',
-      ].join('\n');
-      // The whole request has a size limit, and Greek takes two bytes a letter: trim the slide text of a very long lecture.
-      const size = s => new TextEncoder().encode(s).length;
-      let cap = 262144; try { cap = (await state.sample.limits()).maxPromptBytes || cap; } catch (e) { /* the documented limit */ }
-      const room = cap - 24000 - size(rules) - size(notes) - size(q);
-      if (size(digest) > room) {
-        while (digest && size(digest) > room) digest = digest.slice(0, Math.floor(digest.length * 0.9));
-        digest += '\n\n[Το υπόλοιπο κείμενο των διαφανειών δεν χώρεσε.]';
-      }
-      const material = '# Μάθημα: ' + c.title + '\n# Διάλεξη: ' + l.title + '\n\n## Σημειώσεις\n' + notes + '\n\n## Τι γράφει κάθε διαφάνεια\n' + digest;
-      const messages = [{ role: 'user', content: rules + '\n\n' + material + '\n\nΑπάντησε «έτοιμος».' }, { role: 'assistant', content: 'έτοιμος' }];
-      for (const t of state.turns.slice(-3)) messages.push({ role: 'user', content: t.q }, { role: 'assistant', content: t.a });
-      messages.push({ role: 'user', content: q });
-      const opts = { cache: false, onText: p => { out.textContent = p.text; } };
-      if (state.slide) {
-        try { const lim = await state.sample.limits(); if (lim && lim.images) opts.images = [await source.blob(state.slide)]; }
-        catch (e) { /* send the question without the image */ }
-      }
-      const res = await state.sample(messages, opts);
-      renderMarkdown(out, linkSlides(res.text, l, '', '') + (res.truncated ? '\n\n(Η απάντηση κόπηκε· ρώτα πιο συγκεκριμένα.)' : ''), l.path + '/notes.md');
-      state.turns.push({ q: q, a: res.text });
-      text.value = '';
-      if (state.mode === 'folder') {
-        const kept = node('span', { class: 'note', 'aria-live': 'polite' });
-        const keep = node('button', { class: 'quiet', type: 'button', text: 'Κράτα την απάντηση', on: { click: async () => {
-          keep.disabled = true;
-          try { await keepAnswer(c, l, q, res.text); kept.textContent = 'Μπήκε στο «Τι κρατάω».'; }
-          catch (e) { keep.disabled = false; kept.textContent = 'Δεν αποθηκεύτηκε: ' + errText(e); }
-        } } });
-        turn.append(node('div', { class: 'row', style: 'margin-top:8px' }, [keep, kept]));
-      }
-    } catch (e) {
-      turn.remove();
-      const code = e && e.code;
-      const gone = ['not_granted', 'sampling_disabled', 'not_declared', 'capability_disabled', 'capability_removed'].includes(code);
-      err.textContent = code === 'rate_limited' ? 'Έφτασες το όριο χρήσης. Δοκίμασε ξανά αργότερα.'
-        : gone ? 'Οι ερωτήσεις δεν είναι διαθέσιμες εδώ. Ρώτα στη συνομιλία σου με το Claude.'
-        : code === 'prompt_too_large' ? 'Αυτή η διάλεξη είναι πολύ μεγάλη για ερωτήσεις από εδώ. Ρώτα στη συνομιλία σου με το Claude.'
-        : code === 'session_expired' ? 'Χρειάζεται να συνδεθείς ξανά στο Claude και μετά να ξαναρωτήσεις.'
-        : 'Η ερώτηση δεν απαντήθηκε. Δοκίμασε ξανά.';
-      if (gone) { label.hidden = true; text.hidden = true; controls.hidden = true; }   // the message and earlier answers stay on screen
+// The bar at the bottom of every screen.
+let dockScope = '', asking = null;   // asking: the question in flight, so that a change of screen can stop it
+function showLog(open) {
+  const log = el('dock-log'), has = log.childElementCount > 0;
+  log.hidden = !has || !open;
+  const t = el('dock-toggle'); t.hidden = !has;
+  t.textContent = log.hidden ? 'Εμφάνιση απαντήσεων' : 'Απόκρυψη απαντήσεων';
+  t.setAttribute('aria-expanded', String(!log.hidden));
+}
+function updateDock() {
+  const dock = el('dock');
+  const usable = !!state.sample && !!state.lib && state.lib.courses.length > 0 && !el('ws-path') && !dock.dataset.off;
+  dock.hidden = !usable;
+  if (!usable) return;
+  const sc = scope(), key = scopeKey(sc);
+  if (key !== dockScope) {            // a new screen is a new conversation
+    if (asking) { asking.abort(); asking = null; el('ask-send').disabled = false; }
+    dockScope = key; state.turns = []; el('dock-log').textContent = ''; el('ask-error').textContent = ''; showLog(true);
+  }
+  const m = sc.kind === 'lecture' && state.slide ? /p(\d+)\.[a-z]+$/i.exec(state.slide) : null;
+  el('dock-scope').textContent = 'Ρωτάς για: ' + sc.label + (m ? ' · μαζί με τη διαφάνεια ' + Number(m[1]) : '');
+}
+
+const WAIT = 'Περίμενε να τελειώσει η προηγούμενη απάντηση.';
+async function ask() {
+  const text = el('ask-text'), err = el('ask-error'), send = el('ask-send'), log = el('dock-log');
+  const q = text.value.trim();
+  if (!q) { err.textContent = 'Γράψε πρώτα την ερώτησή σου.'; return; }
+  if (send.disabled) { err.textContent = WAIT; return; }
+  const sc = scope(), key = scopeKey(sc);
+  send.disabled = true; err.textContent = '';
+  const ctl = asking = new AbortController();
+  const who = node('p', { class: 'who', text: 'Ψάχνω στο υλικό σου…' });
+  const turn = node('div', { class: 'turn' }, [node('p', { class: 'q', text: q }), who]);
+  const out = node('div', { text: 'Σκέφτομαι…' }); turn.append(out); log.append(turn);
+  showLog(true); log.scrollTop = log.scrollHeight;
+  try {
+    let lim = null, cap = 262144;
+    try { lim = await state.sample.limits(); cap = (lim && lim.maxPromptBytes) || cap; } catch (e) { lim = null; }
+    const rules = rulesFor(sc);
+    const m = await material(sc, q, cap - 24000 - bytes(rules) - bytes(q), ctl.signal);
+    if (asking !== ctl) return;
+    who.textContent = 'Απάντηση από: ' + m.from;
+    const messages = [{ role: 'user', content: rules + '\n\n' + m.text }];
+    for (const t of state.turns.slice(-3)) messages.push({ role: 'user', content: t.q }, { role: 'assistant', content: t.a });
+    const opts = { cache: false, signal: ctl.signal, onText: p => { out.textContent = p.text; log.scrollTop = log.scrollHeight; } };
+    let seen = '';          // tell the model which picture comes with the question
+    if (m.image && lim && lim.images) {
+      try {
+        opts.images = [await source.blob(m.image)];
+        const n = sc.kind === 'lecture' && m.image.startsWith(sc.l.path + '/') ? /p(\d+)\.[a-z]+$/i.exec(m.image) : null;
+        seen = n ? '\n\n[Μαζί με την ερώτηση στέλνω την εικόνα της διαφάνειας ' + Number(n[1]) + ' αυτής της διάλεξης, που έχω ανοιχτή.]'
+          : sc.kind === 'xray' ? '\n\n[Μαζί με την ερώτηση στέλνω την εικόνα αυτής της ακτινογραφίας.]' : '\n\n[Μαζί με την ερώτηση στέλνω την εικόνα που έχω ανοιχτή.]';
+      } catch (e) { /* send the question without the image */ }
     }
-    send.disabled = false;
-  });
-  return box;
+    if (m.image && !opts.images) who.textContent += ' · χωρίς την εικόνα';
+    messages.push({ role: 'user', content: q + seen });
+    const res = await state.sample(messages, opts);
+    if (asking !== ctl || scopeKey(scope()) !== key) return;            // he moved to another screen meanwhile: this conversation is gone
+    // References become links he can press; base is the file the links are written relative to.
+    const shown = sc.kind === 'lecture' ? linkSlides(res.text, sc.l, '', '') : sc.kind === 'course' ? linkCourse(res.text, sc.c) : res.text;
+    const base = sc.kind === 'lecture' ? sc.l.path + '/notes.md' : sc.c ? sc.c.path + '/outline.md' : 'library.json';
+    renderMarkdown(out, shown + (res.truncated ? '\n\n(Η απάντηση κόπηκε· ρώτα πιο συγκεκριμένα.)' : ''), base);
+    state.turns.push({ q: q, a: res.text });
+    if (text.value.trim() === q) text.value = '';      // keep what he started typing for the next question
+    if (state.mode === 'folder' && sc.c) {
+      const forPage = sc.kind === 'lecture' ? linkSlides(res.text, sc.l, 'lectures/' + sc.l.slug + '/', 'Δ' + sc.l.number + ' ') : sc.kind === 'course' ? linkCourse(res.text, sc.c)
+        : sc.kind === 'xray' ? res.text + '\n(Ακτινογραφία: [' + sc.x.title.replace(/[\[\]]/g, '') + '](xrays/' + sc.x.slug + '/read.md))' : res.text;
+      const kept = node('span', { class: 'note', 'aria-live': 'polite' });
+      const keep = node('button', { class: 'quiet', type: 'button', text: 'Κράτα την απάντηση', on: { click: async () => {
+        keep.disabled = true;
+        try { await keepAnswer(sc.c, q, forPage); kept.textContent = 'Μπήκε στο «Τι κρατάω» του μαθήματος.'; }
+        catch (e) { keep.disabled = false; kept.textContent = 'Δεν αποθηκεύτηκε: ' + errText(e); }
+      } } });
+      turn.append(node('div', { class: 'row', style: 'margin-top:8px' }, [keep, kept]));
+    }
+    log.scrollTop = log.scrollHeight;
+  } catch (e) {
+    if (asking !== ctl) return;                       // stopped because he changed screen: nothing to report
+    const code = e && e.code;
+    // An answer that broke off part-way stays on screen, marked as cut.
+    if (e && e.text && code !== 'refused') { out.textContent = e.text; turn.append(node('p', { class: 'note', text: 'Η απάντηση διακόπηκε εδώ.' })); } else turn.remove();
+    showLog(true);
+    const gone = ['not_granted', 'sampling_disabled', 'not_declared', 'capability_disabled', 'capability_removed'].includes(code);
+    err.textContent = code === 'rate_limited' ? (e.reason === 'usage_limit' ? 'Έφτασες το όριο χρήσης. Δοκίμασε ξανά αργότερα.' : 'Πολλές ερωτήσεις μαζί. Περίμενε λίγο και ρώτα ξανά.')
+      : gone ? 'Οι ερωτήσεις δεν είναι διαθέσιμες εδώ. Ρώτα στη συνομιλία σου με το Claude.'
+      : code === 'prompt_too_large' ? 'Το υλικό είναι πολύ μεγάλο για ερώτηση από εδώ. Άνοιξε μία διάλεξη και ρώτα εκεί.'
+      : code === 'session_expired' ? 'Χρειάζεται να συνδεθείς ξανά στο Claude και μετά να ξαναρωτήσεις.'
+      : code === 'refused' || code === 'empty_completion' ? 'Το Claude δεν απάντησε σε αυτή την ερώτηση. Διατύπωσέ τη διαφορετικά.'
+      : 'Η ερώτηση δεν απαντήθηκε. Δοκίμασε ξανά.';
+    if (gone) { el('dock-controls').hidden = true; el('dock').dataset.off = '1'; }   // the message stays on screen until he leaves it
+  } finally {
+    if (asking === ctl) { asking = null; send.disabled = false; if (err.textContent === WAIT) err.textContent = ''; }
+  }
 }
 
 // ---------- Starting up ----------
 const use = name => (window.claude && window.claude.use) ? window.claude.use(name).catch(() => null) : Promise.resolve(null);
 const within = (p, ms) => Promise.race([p, new Promise(r => setTimeout(() => r(undefined), ms))]);
 const sleep = ms => new Promise(r => setTimeout(r, ms));
-const claudeReady = use('sample').then(s => { state.sample = s || null; });
+const claudeReady = use('sample').then(s => { state.sample = s || null; updateDock(); });
 
 function message(title, lines, actions) {
   const view = el('view'); view.textContent = '';
@@ -671,6 +820,7 @@ function message(title, lines, actions) {
   for (const t of lines) box.append(node('p', { text: t }));
   if (actions && actions.length) box.append(node('div', { class: 'row' }, actions));
   view.append(box);
+  updateDock();
   return box;
 }
 const loading = () => { const view = el('view'); view.textContent = ''; view.append(node('p', { class: 'empty', text: 'Φόρτωση…' })); };
@@ -718,7 +868,7 @@ function reading() {
   const l = (c.lectures || []).find(x => x.slug === state.item);
   return !!(l && l.ready);
 }
-const settled = () => state.mode !== 'folder' || !state.lib || !!state.slide || reading() || !!(el('ask-text') && el('ask-text').value) || !!el('ws-path');
+const settled = () => state.mode !== 'folder' || !state.lib || !!state.slide || reading() || !!el('ws-path');
 async function refreshOnReturn() {
   if (settled() || reloading) return;
   const before = JSON.stringify(state.lib);
@@ -770,6 +920,7 @@ function askForFolder(saved) {
   };
   go.addEventListener('click', tryIt);
   input.addEventListener('keydown', e => { if (e.key === 'Enter') tryIt(); });
+  updateDock();
 }
 
 let focusWired = false;
@@ -902,6 +1053,10 @@ el('nav-home').addEventListener('click', () => { if (state.lib) show(null); });
 el('refresh').addEventListener('click', () => { if (state.mode === 'folder') reload(); });
 el('menu').addEventListener('click', () => { const open = el('app').classList.toggle('open'); el('menu').setAttribute('aria-expanded', String(open)); });
 el('scrim').addEventListener('click', () => { el('app').classList.remove('open'); el('menu').setAttribute('aria-expanded', 'false'); });
+el('ask-send').addEventListener('click', ask);
+el('ask-text').addEventListener('input', () => { el('ask-error').textContent = ''; });
+el('ask-text').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); ask(); } });
+el('dock-toggle').addEventListener('click', () => showLog(el('dock-log').hidden));
 el('slide-close').addEventListener('click', closeSlide);
 el('slide-prev').addEventListener('click', () => stepSlide(-1));
 el('slide-next').addEventListener('click', () => stepSlide(1));
