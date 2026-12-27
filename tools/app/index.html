@@ -180,7 +180,7 @@ button.card:hover { border-color: var(--accent); }
 
 const el = id => document.getElementById(id);
 const count = (n, one, many) => n + ' ' + (n === 1 ? one : many);
-const state = { mode: null, lib: null, course: null, tab: 'lectures', item: null, slide: null, sample: null, turns: [], ws: null, installOffer: null };
+const state = { mode: null, lib: null, course: null, tab: 'lectures', item: null, slide: null, sample: null, turns: [], ws: null, installOffer: null, bare: false };
 const CONFIG = '~/.med-study/workspace.json';   // where the workspace folder is recorded for the app
 let desktop = null;
 
@@ -424,7 +424,9 @@ function renderHome(view) {
   if (!state.lib.courses.length) {
     grid.append(node('p', { class: 'empty', text: state.mode === 'folder'
       ? 'Δεν υπάρχουν ακόμη μαθήματα. Άνοιξε τον φάκελο μελέτης στο Claude και γράψε «ξεκίνα».'
-      : 'Εδώ θα βλέπεις ό,τι στέλνεις από τον υπολογιστή. Ακόμη δεν έχει σταλεί τίποτα: στο Claude του υπολογιστή, μέσα στον φάκελο μελέτης, γράψε «στείλε τις σημειώσεις μου στο iPad».' }));
+      : state.bare
+        ? 'Αυτή είναι η σελίδα της εφαρμογής μελέτης. Άνοιξέ τη μέσα στην εφαρμογή Claude του υπολογιστή σου και εγκατάστησέ τη ως εφαρμογή (κουμπί «Εγκατάσταση ως εφαρμογή», ή «Install as app» στο μενού της σελίδας): τότε δείχνει τον φάκελο μελέτης σου.'
+        : 'Εδώ θα βλέπεις ό,τι στέλνεις από τον υπολογιστή. Ακόμη δεν έχει σταλεί τίποτα: στο Claude του υπολογιστή, μέσα στον φάκελο μελέτης, γράψε «στείλε τις σημειώσεις μου στο iPad».' }));
   }
   view.append(grid);
 }
@@ -789,8 +791,8 @@ function restore(saved) {
 
 async function startReader(saved) {
   state.mode = 'reader'; source = reader;
-  try { state.lib = await reader.library(); }
-  catch (e) { state.lib = { synced: '', courses: [] }; }
+  try { state.lib = await reader.library(); state.bare = false; }
+  catch (e) { state.lib = { synced: '', courses: [] }; state.bare = true; }   // no published notes at all: this is the app's own page
   restore(saved);
   if (state.course && !course()) { state.course = null; state.item = null; }
   await render();
