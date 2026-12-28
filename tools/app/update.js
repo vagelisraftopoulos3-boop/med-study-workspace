@@ -17,6 +17,9 @@
 //     reader never finds half a file.
 //   - Greek never comes through a program's output: only a version number, ASCII JSON and the first letter of a
 //     listing line are read from there.
+//   - A request that failed because of the connection is tried again by itself, a stated number of times: the
+//     download of «Ενημέρωση» three times in all (2 s and 5 s apart, «Διακοπή» ends it at any moment), the check and
+//     the change log twice (3 s apart). Nothing else is ever tried again without his press.
 //
 // One IIFE. From the page it uses window.Study (ext.js) and, through Study.shell, the hand-over of the shell:
 // desktop, ws, protocol, notes, restore(), restart().
@@ -65,6 +68,8 @@
     network: 'Ο έλεγχος για νέα έκδοση δεν έγινε τώρα.',
     untrusted: 'Η σύνδεση με το GitHub δεν ήταν ασφαλής σε αυτό το δίκτυο, γι’ αυτό δεν κατέβασα τίποτα.',
     notWhole: 'Η νέα έκδοση δεν κατέβηκε ολόκληρη. Δεν άλλαξε τίποτα.',
+    notDown: 'Η νέα έκδοση δεν κατέβηκε τώρα, αν και δοκίμασα τρεις φορές. Δεν άλλαξε τίποτα.',
+    tryAgain: (n, of) => 'Η λήψη δεν ολοκληρώθηκε. Δοκιμάζω ξανά (προσπάθεια ' + n + ' από ' + of + ')…',
     notPassed: what => 'Αυτό που κατέβηκε δεν πέρασε τον έλεγχο (' + what + '), γι’ αυτό δεν άλλαξε τίποτα.',
     refuses: 'Ο φάκελος μελέτης δεν δέχεται αλλαγές αυτή τη στιγμή (ίσως είναι μόνο για ανάγνωση ή γέμισε ο δίσκος). Δεν άλλαξε τίποτα.',
     stopped: 'Σταμάτησε εδώ. Δεν άλλαξε τίποτα.',
@@ -269,10 +274,27 @@
       timer = setTimeout(() => { try { Promise.resolve(child.kill()).catch(() => {}); } catch (e) { /* gone already */ } end({ late: true }); }, (limit + 5) * 1000);
     });
   }
-  // No -k, no proxy options, no retry.
+  // No -k, no proxy options, no --retry of curl's own (the tries are counted here: see «flaky»).
   const curlArgs = (connect, max, more) => ['-fsSL', '--proto', '=https', '--proto-redir', '=https', '--connect-timeout', String(connect), '--max-time', String(max)].concat(more);
   const UNTRUSTED = [35, 51, 60, 77, 83];
   const curlKind = r => (!r.started ? 'impossible' : UNTRUSTED.includes(r.code) ? 'untrusted' : 'network');
+  // Of the «network» kind, what another try may cure: the connection. curl could not resolve or connect (5, 6, 7), ran
+  // into its time limit (28, or was ended from here: «late»), or the connection broke on the way (16, 18, 52, 55, 56,
+  // 92). Not an address that answers 404 (22), not a disk that takes no more (23), not a program that is not there,
+  // and not a connection that was not safe.
+  const FLAKY = [5, 6, 7, 16, 18, 28, 52, 55, 56, 92];
+  const flaky = r => r.started && (r.late || FLAKY.includes(r.code));
+  // How long is waited before the next try, in ms: after the first and the second try of the download, and before the
+  // one more try of the check and of the change log. (The tests make these short through StudyUpdate.waits.)
+  const TRIES = 3, WAITS = { download: [2000, 5000], check: 3000 };
+  const waitOf = (v, usual) => (typeof v === 'number' && isFinite(v) && v >= 0 ? v : usual);
+  // One request of the check or of the change log, and once more when the connection failed.
+  async function ask(program, args, cwd, limit) {
+    const r = await run(program, args, cwd, limit);
+    if (!flaky(r)) return r;
+    await sleep(waitOf(WAITS.check, 3000));
+    return run(program, args, cwd, limit);
+  }
   async function source() { try { return readSource(await readText(WS() + '/SOURCE')); } catch (e) { return null; } }
 
   // ---------- settings (~/.med-study/app.json, through the core) ----------
@@ -300,7 +322,7 @@
     changedBusy: null,
     held: null,             // «Ενημέρωση» pressed while something of his was running: { version, line }, said in the notice
     bad: null,              // the version that did not open here
-    job: null,              // the update that was begun: { version, running, step, cancel, child, end }
+    job: null,              // the update that was begun: { version, running, step, cancel, child, end, attempt, wake }
     swapping: false,
     touched: 0,             // the time <ws>/.update got from this app's own doing
     remote: { state: 'idle', log: null },        // the remote CHANGELOG.md: 'idle' | 'loading' | 'ok' | 'failed'
@@ -368,7 +390,7 @@
     if (await exists(ws + '/.git')) return { kind: 'impossible', said: '.git' };
     const prog = await programs();
     if (!prog) return { kind: 'impossible', said: 'platform' };
-    const r = await run(prog.curl, curlArgs(8, 20, [src.raw + '/VERSION']), ws, 20);
+    const r = await ask(prog.curl, curlArgs(8, 20, [src.raw + '/VERSION']), ws, 20);
     if (!r.started || r.code !== 0) return { kind: curlKind(r), said: 'curl ' + (r.started ? (r.late ? 'late' : r.code) : 'did not start') };
     const v = firstLine(r.out);
     if (!isVersion(v)) return { kind: 'network', said: 'VERSION' };       // an answer that is not a version: a sign-in page of a network, an error page
@@ -443,11 +465,12 @@
       if (src && prog) {
         await fs().mkdir(dir, { recursive: true });
         await touched();
-        const r = await run(prog.curl, curlArgs(8, 30, ['-o', 'CHANGELOG.md', src.raw + '/CHANGELOG.md']), dir, 30);
+        const r = await ask(prog.curl, curlArgs(8, 30, ['-o', 'CHANGELOG.md', src.raw + '/CHANGELOG.md']), dir, 30);
         if (r.started && r.code === 0) { const text = await readText(dir + '/CHANGELOG.md'); if (text.trim()) log = parseChangelog(text); }
       }
     } catch (e) { log = null; }
-    // Said in one line, with a way to try again on his press. Never tried again by itself.
+    // Said in one line, with a way to try again on his press. By itself it was tried once more, and only when the
+    // connection failed (ask); after that, never again without his press.
     st.remote = log ? { state: 'ok', log: log } : { state: 'failed', log: null };
     paintSection();
   }
@@ -651,6 +674,12 @@
   }
   const OLD_FILES = 'Παλιά αρχεία ενημέρωσης';
   const stopIf = job => { if (job.cancel) throw { stop: true }; };
+  // The wait between two tries of the download. «Διακοπή» ends it at once (stop() calls job.wake).
+  const pause = (job, ms) => new Promise(done => {
+    const end = () => { clearTimeout(timer); if (job.wake === end) job.wake = null; done(); };
+    const timer = setTimeout(end, ms);
+    job.wake = end;
+  });
   const fail = (code, what, tech) => { throw { end: { code: 'check', why: code, line: T.notPassed(what), sentence: true, tech: tech || code } }; };
 
   // Step 1: download and unpack. Changes nothing outside .update/app.
@@ -663,15 +692,33 @@
       await touched();
     } catch (e) { throw { end: { code: 'refuses', line: T.refuses, sentence: true, tech: said(e) } }; }
     stopIf(job);
-    const got = await run(prog.curl, curlArgs(10, 300, ['-o', 'ws.tgz', src.src + '/archive/refs/heads/main.tar.gz']), dir, 300, job);
-    stopIf(job);
-    if (!got.started) throw { end: { code: 'impossible', line: T.impossible, sentence: true, tech: got.err } };
-    let size = 0;
-    try { size = (await fs().stat(dir + '/ws.tgz')).size; } catch (e) { size = 0; }
-    if (got.code !== 0 || !size) throw { end: curlKind(got) === 'untrusted' ? { code: 'untrusted', line: T.untrusted, sentence: true, tech: 'curl ' + got.code } : { code: 'download', line: T.notWhole, sentence: true, tech: 'curl ' + (got.late ? 'late' : got.code) } };
+    // Up to three tries, each from a clean ws.tgz. Only a try that failed because of the connection (flaky), or that
+    // brought an empty file, is followed by another; «Διακοπή» ends the program or the wait at once.
+    let got = null, size = 0, n = 1, again = false;
+    for (;; n += 1) {
+      got = await run(prog.curl, curlArgs(10, 300, ['-o', 'ws.tgz', src.src + '/archive/refs/heads/main.tar.gz']), dir, 300, job);
+      stopIf(job);
+      if (!got.started) throw { end: { code: 'impossible', line: T.impossible, sentence: true, tech: got.err } };
+      try { size = (await fs().stat(dir + '/ws.tgz')).size; } catch (e) { size = 0; }
+      if (got.code === 0 && size) break;
+      again = flaky(got) || got.code === 0;
+      if (!again || n >= TRIES) break;
+      // What the try left is moved aside (nothing is deleted): the next one starts from nothing.
+      try { if ((await kindOf(dir + '/ws.tgz')) !== null) await move(dir + '/ws.tgz', dir + '/ws-' + n + '.part'); }
+      catch (e) { throw { end: { code: 'refuses', line: T.refuses, sentence: true, tech: said(e) } }; }
+      job.attempt = n + 1; paintRun();
+      await pause(job, waitOf(WAITS.download[n - 1], n === 1 ? 2000 : 5000));
+      stopIf(job);
+    }
+    if (job.attempt) { job.attempt = 0; paintRun(); }
+    if (got.code !== 0 || !size) {
+      if (curlKind(got) === 'untrusted') throw { end: { code: 'untrusted', line: T.untrusted, sentence: true, tech: 'curl ' + got.code } };
+      // Two ways on: «Δοκίμασε ξανά» (retry), and under it the sentence for the chat.
+      throw { end: { code: 'download', line: again ? T.notDown : T.notWhole, retry: true, sentence: true, tech: 'curl ' + (got.late ? 'late' : got.code) + (n > 1 ? ', ' + n + ' tries' : '') } };
+    }
     const un = await run(prog.tar, ['-xzf', 'ws.tgz', '-C', 'new', '--strip-components=1'], dir, 120, job);
     stopIf(job);
-    if (!un.started || un.code !== 0) throw { end: { code: 'download', line: T.notWhole, sentence: true, tech: 'tar ' + (un.started ? (un.late ? 'late' : un.code) : 'did not start') } };
+    if (!un.started || un.code !== 0) throw { end: { code: 'download', line: T.notWhole, retry: true, sentence: true, tech: 'tar ' + (un.started ? (un.late ? 'late' : un.code) : 'did not start') } };
   }
 
   // Step 2: is what came whole, and may it be put in? Reads only .update/app/new (and the listing of the archive, and
@@ -893,7 +940,16 @@
     if (!job || !job.running || job.step > 2) return;
     job.cancel = true;
     try { if (job.child) Promise.resolve(job.child.kill()).catch(() => {}); } catch (e) { /* ended already */ }
+    if (job.wake) job.wake();
     paintRun();
+  }
+  // «Δοκίμασε ξανά» after a download that did not come: the same update from its beginning, on the screen that is up.
+  async function downloadAgain() {
+    const old = st.job;
+    if (!old || old.running || !old.end || !old.end.retry || !isVersion(old.version)) return;
+    const job = st.job = { version: old.version, running: true, step: 0, cancel: false, child: null, end: null, args: old.args };
+    notice(); paintRun();
+    await work(job);
   }
   // «Δοκίμασε ξανά» after a put-back that failed: the page's rule once more.
   async function putBackAgain() {
@@ -925,6 +981,11 @@
       });
       view.append(list);
     }
+    if (job.running && job.step === 1 && job.attempt > 1) {
+      const again = h('p', 'note', T.tryAgain(job.attempt, TRIES), null, 'upd-try');
+      again.setAttribute('role', 'status');
+      view.append(again);
+    }
     if (job.running && job.step <= 2) {
       const b = button(B.stop, stop);
       b.disabled = job.cancel;
@@ -934,11 +995,12 @@
       const e = job.end, box = h('div', 'upd-panel', null, [h('p', '', e.line)], 'upd-end');
       box.dataset.upd = e.code;
       if (e.why) box.dataset.why = e.why;
+      if (e.retry) box.append(h('div', 'row', null, [button(B.again, downloadAgain, true)]));
       if (e.sentence) box.append(sentence());
       const row = h('div', 'row');
       if (e.again) { row.append(button(B.again, putBackAgain, true)); row.append(button(B.copy, copyPhrase)); }
       if (e.copy) row.append(button(B.copy, copyPhrase));
-      row.append(button(B.ok, () => app.close(), !e.again));
+      row.append(button(B.ok, () => app.close(), !e.again && !e.retry));
       box.append(row);
       if (e.tech) box.append(h('p', 'note upd-tech', String(e.tech).slice(0, 300), null, 'upd-tech'));
       view.append(box);
@@ -1047,8 +1109,9 @@
   ].join('\n'));
 
   // For the tests, and for a person reading the console: the rules as functions, and what the updater holds now.
-  // Nothing here changes anything.
+  // Nothing here changes anything, but for «waits»: how long is waited between two tries (ms), which a test makes short.
   window.StudyUpdate = Object.freeze({
+    waits: WAITS,
     okPath: okPath, readSource: readSource, readManifest: readManifest, parseChangelog: parseChangelog, cmp: cmp, clash: clash, swapOrder: swapOrder, sha256Plain: sha256Plain, firstLine: firstLine,
     state: () => ({ loaded: st.loaded, opening: st.opening, check: st.check, result: st.result ? { kind: st.result.kind, version: st.result.version || null, said: st.result.said || null } : null, later: st.later, changed: st.changed, bad: st.bad,
       job: st.job ? { version: st.job.version, running: st.job.running, step: st.job.step, code: st.job.end ? st.job.end.code : null, why: st.job.end ? st.job.end.why || null : null } : null, skipped: st.skipped.slice() }),

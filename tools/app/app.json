@@ -1,6 +1,6 @@
 {
   "format": "study-app/1",
-  "version": "1.4.1",
+  "version": "1.4.2",
   "shell": 1,
   "api": 1,
   "page": { "bytes": 37817, "sha256": "25faf242646e4651b1d9e81bfc579d2513ed70b78a17c90603aee5ae2993868c" },
@@ -28,7 +28,7 @@
     { "path": "film-2.js", "as": "app", "bytes": 61500, "sha256": "ded04d8c0628a6cd38cb6f848f48c5fb0f4f499519c619ed4ab56ece76c718d0" },
     { "path": "start.js", "as": "app", "reader": true, "bytes": 18397, "sha256": "41808393691f2f6bc1a49ac918e17485f76c9d507aa43d22e689b27650f3eff6" },
     { "path": "practice.js", "as": "script", "need": false, "bytes": 19948, "sha256": "5ec60cd6c2135ca979196fd44c2c3177933804a16e7d4f38a4af422f04f2f84c" },
-    { "path": "update.js", "as": "script", "need": false, "bytes": 69200, "sha256": "28f6fe511067fb46da636968e0418f27e73bf9243f7b54d6fabeee3b1fcb807a" },
+    { "path": "update.js", "as": "script", "need": false, "bytes": 73660, "sha256": "3f552deb17fd9277fc44f7fc9583826b3fa94e8dabab7e94048566d3ae5c632b" },
     { "path": "addons.js", "as": "script", "need": false, "bytes": 38291, "sha256": "ffa502c53315af629b0f9e07bba40f62f7772d9ebd82f2003861767ea99f60f2" },
     { "path": "study-ctx.js", "as": "script", "need": false, "after": "start", "bytes": 59339, "sha256": "898f99e8c7e7c94cfad3030c1e92274bfe0c01c2c298ddd0e7db57ef7b40b813" },
     { "path": "modules/quiz.js", "as": "script", "need": false, "after": "start", "bytes": 126856, "sha256": "a544ed0c991fe5f39c9b47650f060497f3d167461a9ebca4ac09076551f45921" },
