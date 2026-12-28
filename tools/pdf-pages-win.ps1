@@ -71,8 +71,13 @@ function Save-Page($pdfPage, $options, [string]$file) {
   Wait-Action ($pdfPage.RenderToStreamAsync($rendered, $options))
   $rendered.Seek(0)
   $reader = [System.IO.WindowsRuntimeStreamExtensions]::AsStream($rendered)
-  $output = [IO.File]::Create($file)
+  # Written under another name and renamed when it is whole: a run that is ended half-way leaves no cut-off image
+  # under the final name, which the next run would keep. Create empties a .part file that an earlier run left.
+  $part = $file + '.part'
+  $output = [IO.File]::Create($part)
   try { $reader.CopyTo($output) } finally { $output.Dispose(); $reader.Dispose() }
+  if ([IO.File]::Exists($file)) { [IO.File]::Delete($file) }
+  [IO.File]::Move($part, $file)
 }
 
 $paths = $ExecutionContext.SessionState.Path

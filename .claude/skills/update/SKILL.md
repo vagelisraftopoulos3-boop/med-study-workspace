@@ -56,6 +56,10 @@ Read `CHANGELOG.md` and tell him, in Greek and in a few lines, what is new in ev
 
 If the instructions you are working under changed in this update (`CLAUDE.md` or a skill), tell him the changes take full effect when he starts a new conversation.
 
-If `my/page.json` has an `"app"` entry whose `page-version` is not the new `VERSION`, the study app on his computer is still the old one. Tell him so in one line and offer to refresh it now. If he agrees, read the new `.claude/skills/app/SKILL.md` and follow its step 3, and tell him the app will ask for file access once more, which is expected. His iPad page is refreshed by itself the next time he sends notes.
+If `my/page.json` has an `"app"` entry whose `page-version` is not the new `VERSION`, the study app on his computer is still the old one; the same holds for his iPad page, under `"ipad"`. Tell him so in one line and offer to refresh what he has. Both pages are the same file, `tools/app/index.html`, which you must read to its end before publishing: it is large (about 630 KB), so the read takes several minutes and a real share of his usage limit, and it is done once for both. Say that when you offer.
+
+- He has the app (with or without the iPad page) and agrees: read the new `.claude/skills/app/SKILL.md` and follow its step 3, which publishes the file to the app's page and, in the same go, to the iPad page (only `index.html` there; the notes on it stay), and sets each `page-version`. Tell him the app will ask for file access once more, which is expected.
+- He has only the iPad page and agrees: read the new `.claude/skills/ipad/SKILL.md` and follow "Later times" in its step 4.
+- He would rather wait, or this conversation is already long: tell him to write «φτιάξε την εφαρμογή μελέτης» (or «ενημέρωσε το iPad») at the start of a new conversation. Until then both pages work as before.
 
 If `my/feedback.md` has lines marked «κατάσταση: ανοιχτό» that the changelog shows were addressed, mark them «κατάσταση: έγινε στην έκδοση X» and mention it.

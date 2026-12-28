@@ -15,7 +15,7 @@ What he said: $ARGUMENTS
 Decide which course it belongs to (the one you are working in; ask only if unclear), then add a dated entry at the top of the right section:
 
 - **Με αστέρι**: a point from his notes or slides he wants to stand out. Copy the point with its slide link, add ★. Then add ★ to the same line in that lecture's `notes.md`.
-- **Απαντήσεις που κράτησα**: a question he asked and your answer, shortened to what he needs later, with its slide links. Any «Εκτός του υλικού σου» part stays marked as such, on its own indented line under the bullet.
+- **Απαντήσεις που κράτησα**: a question he asked and your answer, shortened to what he needs later, with its slide links. Any «Εκτός του υλικού σου» part stays marked as such, on its own indented line under the bullet. (The study app adds entries here by itself when he presses «Κράτα» on an answer, or keeps a line from a film he read there. They are his entries like any other.)
 - **Διορθώσεις**: something that was wrong in notes, a digest or an answer. If it is a fact, open the slide first. If the slide agrees with him, record what it said and what is right, then fix it where it stands (the digest entry too, if that was what was wrong). If the slide says what the notes said, tell him so with the link, leave the linked point as it is, add his version directly under it as «↳ Επεξήγηση: Δική μου σημείωση (ημερομηνία): …» with no slide link, and record both versions here. If it is a term, put the corrected term in `glossary.md` with «διόρθωση δική μου» and the date. If he names a term that the notes already use correctly, nothing was wrong: mark the glossary row «επιβεβαίωση δική μου» with the date and tell him it was already so.
 - **Με δυσκόλεψε**: a topic he finds hard, in his words.
 

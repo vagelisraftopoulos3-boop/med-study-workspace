@@ -61,6 +61,8 @@ Now the title of `read.md` may take the finding, in the caption's words.
 
 End this message by offering your own reading: «Θέλεις να δεις και τη δική μου ανάγνωση; Είναι μόνο υποθέσεις.» Give it only when he says yes. (If he wrote «δείξε μου» at step 2, you may give step 3 and step 4 in one message, in that order.)
 
+If he says no, skip step 4, but `read.md` still gets the heading «Μόνο AI, μη επιβεβαιωμένο», with the one line «Δεν ζητήθηκε ανάγνωση από το AI.» under it. All five headings of the format are always written, in their order, whatever was left out: the study app and the iPad page show a filed film as its picture alone with each section folded under it, and they go by these headings.
+
 ## 4. Your reading, labelled
 
 Give your own systematic reading, in the same order, under «Μόνο AI, μη επιβεβαιωμένο», as the table in the format. Look at the film enlarged, not at slide size. For each region: what you see, and what would confirm or rule it out (another projection, a comparison film, a clinical sign, a measurement).
@@ -89,6 +91,10 @@ If he wrote his own reading, compare the three (his, the caption, yours) in two 
 Ask if he wants to keep a line from this film; if so write it under «Τι κρατάω από αυτή την εικόνα» and add it to the course `learnings.md` with a link to the image. Add the film to the «Ακτινογραφίες» table in `course.md`.
 
 If you notice that the lecture's notes or digest say something about this film that the caption does not support (a wrong projection term, for instance), fix it there as CLAUDE.md describes for your own mistakes.
+
+## A film that was read inside the study app
+
+The app reads films in this same order («Διάβασέ τη εδώ») and files them in the same format; `docs/formats.md` ("X-ray folder") lists what differs. A film he left half-way there is not in his files at all: the app keeps it for itself until he presses «Καταχώριση στις ακτινογραφίες», and the only trace is a cut-out in the lecture's `slides/zoom/`. If he asks you to read that film, start from step 1 as for any film; the cut-out may serve as the image if it shows the film without its caption. Two things matter when he brings a film here that was filed there. Its AI reading was made **without** the caption (the first line of the section says so), and it ends with a committed «Κύριο εύρημα» line; if he judged that line, the row is already in `my/xray-calibration.md`, so do not score the same film again. The totals line of that file then names «Claude μέσα στην εφαρμογή μελέτης» as the reader; when you add rows of your own in a calibration session, write «περισσότεροι από έναν αναγνώστες AI» there, as `docs/formats.md` says, because the two counts come from different readers. In such a read, `projection` and `side-marker` say `δεν απάντησε` where he left the field empty. Where he did not want the AI's reading the section says «Δεν ζητήθηκε ανάγνωση από το AI.», and «Σύγκριση» may still compare his own reading with the caption (Claude wrote it there on a press of its own, «Σύγκριση με τη λεζάντα»). And its folder and title name only the kind of examination: add the finding to the title, in the caption's words, only if he asks. Anything else he wants from that film (a closer look, a second reading by you, a correction) is done here as for any filed film; a reading you add now is made knowing the caption, and says so.
 
 ## Calibration
 
