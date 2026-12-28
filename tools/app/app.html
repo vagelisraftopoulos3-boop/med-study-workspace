@@ -1,0 +1,67 @@
+<div class="app" id="app">
+  <nav class="side" id="side" aria-label="Μαθήματα">
+    <div class="brand">Η μελέτη μου</div>
+    <label class="find" id="find" hidden>Βρες<input class="field" id="find-text" type="search" placeholder="μια λέξη στις σημειώσεις σου" autocomplete="off" spellcheck="false" enterkeyhint="search"></label>
+    <button class="nav" id="nav-home" type="button" hidden>Όλα τα μαθήματα</button>
+    <h2>Μαθήματα</h2>
+    <div id="nav-courses"></div>
+    <button class="nav" id="nav-new" type="button" hidden>Νέο μάθημα</button>
+    <div class="foot" id="foot"></div>
+  </nav>
+  <div class="scrim" id="scrim"></div>
+  <div class="main" id="main">
+    <div class="making" id="make-bar" role="status" hidden></div>
+    <main class="read" id="read">
+      <div class="topbar" id="topbar">
+        <button class="menu" id="menu" type="button" aria-controls="side" aria-expanded="false">Μαθήματα</button>
+        <button class="menu" id="refresh" type="button" hidden>Ανανέωση</button>
+        <span class="row" id="bar-slot"></span>
+        <span class="crumb" id="crumb"></span>
+        <span class="error" id="bar-note" aria-live="polite"></span>
+      </div>
+      <div class="col" id="notices"></div>
+      <div class="col" id="view"><p class="empty">Φόρτωση…</p></div>
+    </main>
+    <section class="dock" id="dock" hidden aria-label="Συζήτηση">
+      <div class="chathead" id="chat-head" hidden>
+        <b>Η συζήτηση αυτής της σελίδας</b>
+        <span class="row" id="chat-out"></span>
+        <button class="quiet small" id="chat-new" type="button" hidden>Νέα συζήτηση</button>
+        <span class="note" id="chat-said" role="status"></span>
+        <button class="quiet small" id="chat-undo" type="button" hidden>Αναίρεση</button>
+      </div>
+      <div class="docklog" id="dock-log" hidden></div>
+      <div class="dockbar">
+        <div class="row">
+          <label class="note" id="dock-scope" for="ask-text">Ρωτάς για: όλα τα μαθήματά σου · μόνο από τα περιγράμματα</label>
+          <button class="quiet small" id="dock-toggle" type="button" hidden aria-expanded="false" aria-controls="dock-log">Άνοιγμα συζήτησης</button>
+        </div>
+        <div class="hints" id="ask-hints" role="group" aria-label="Ιδέες για ερώτηση"></div>
+        <div class="pics" id="ask-pics" hidden></div>
+        <div class="row" id="dock-controls">
+          <textarea id="ask-text" rows="1" aria-describedby="ask-error" placeholder="Γράψε μια ερώτηση…"></textarea>
+          <button class="quiet" id="ask-pic" type="button" hidden aria-label="Πρόσθεσε μια εικόνα στην ερώτηση">Εικόνα</button>
+          <input id="ask-file" type="file" multiple hidden>
+          <button class="primary" id="ask-send" type="button">Ρώτα</button>
+          <button class="quiet" id="ask-stop" type="button" hidden>Σταμάτα</button>
+        </div>
+        <div class="error" id="ask-error" aria-live="polite"></div>
+      </div>
+    </section>
+    <aside class="slide" id="slide" hidden aria-label="Διαφάνεια">
+      <div class="slidebar">
+        <button class="icon" id="slide-prev" type="button" aria-label="Προηγούμενη διαφάνεια">‹</button>
+        <b id="slide-title"></b>
+        <button class="icon" id="slide-next" type="button" aria-label="Επόμενη διαφάνεια">›</button>
+        <button class="icon" id="slide-zoom" type="button" aria-pressed="false">Μεγέθυνση</button>
+        <button class="icon" id="slide-close" type="button" aria-label="Κλείσιμο διαφάνειας">✕</button>
+      </div>
+      <button class="quiet small slidewhere" id="slide-where" type="button" hidden></button>
+      <div id="slide-extra"></div>
+      <div class="slidebody"><img id="slide-img" alt=""><p class="empty" id="slide-missing" hidden>Αυτή η διαφάνεια δεν είναι διαθέσιμη εδώ.</p></div>
+    </aside>
+  </div>
+</div>
+<button class="primary small askabout" id="ask-about" type="button" hidden>Ρώτα για αυτό</button>
+<div class="printdoc col" id="print"></div>
+

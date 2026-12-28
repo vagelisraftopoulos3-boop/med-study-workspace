@@ -1,0 +1,6 @@
+/* style.css of an addition: optional (leave the file out when it is not needed).
+   Every selector starts with the addition's own class, .x-<name> (or .m-x-<name> inside the view of its module),
+   also inside @media. Colours only through the app's variables (--ink, --ink-soft, --line, --panel, --accent,
+   --accent-wash, --warn, --warn-wash), so that light, dark and print keep working. No url( and no @import. */
+.x-paradeigma { margin-top: 18px; }
+.x-paradeigma-line { margin: 4px 0 0; color: var(--ink-soft); }

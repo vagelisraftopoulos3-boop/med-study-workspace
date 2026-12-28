@@ -1,0 +1,3 @@
+# No file is changed on checkout: tools/app/app.json lists every file of the app with its size and its SHA-256,
+# and a line ending rewritten by git would make both wrong.
+* -text

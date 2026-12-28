@@ -1,3 +1,7 @@
+# The workspace's tools
+
+Two things live in this folder: the tools that turn PDF pages into images (this page, from here to "On a Mac"), and the study app, `tools/app/` (the last section, for whoever maintains the workspace). The installed study app runs the same two page tools itself, by these names and with these arguments, when it makes notes; a page published by an older version does too. So their names, their modes and their arguments must not change.
+
 # Turning PDF pages into images
 
 Claude reads his lectures and books as page images, because figures, tables and X-rays are not in a PDF's text. These tools make one PNG per page, and can enlarge a part of a page for a closer look. They need nothing installed: each uses what the operating system already has.
@@ -91,3 +95,35 @@ Try these in order, and stop at the first that works. Tell him in one plain Gree
 Nothing to install. Homebrew and poppler are **not** needed and should not be installed for this: the built-in tool gives the same images.
 
 If macOS asks whether Claude may access the Documents, Desktop or Downloads folder, he has to allow it for the workspace to read his files.
+
+# The study app: tools/app/
+
+For the maintainer. **Claude never edits anything in this folder while working with the student** (`CLAUDE.md`): the next update replaces it, and the app checks its files by size and hash. What he wants changed in the app is an addition under `my/addons/` (`customize` skill, `docs/addons.md`).
+
+The app is one small published page and a folder of code that the page loads from the study folder each time the app opens:
+
+| file | what it is | loaded by |
+|---|---|---|
+| `index.html` | the **shell**, the only published file (about 36 KB; `page.bytes` in `app.json` is its exact size). Its own screens (first connection, permissions, "the app did not open" in every form), the loader, and the rule that puts back an update that was left half way | it is the page |
+| `app.json` | the generated list of every file below, in load order, with `bytes` and `sha256` (format: `docs/formats.md`). ASCII only. Made by `app-harness/tools/manifest.js`, never by hand | the shell, the updater, the `update` and `ipad` skills |
+| `app.css`, `app.html` | the stylesheet and the markup of the app | installed app and reading page |
+| `core-1.js` … `core-6.js`, `ext.js`, `start.js` | the app that reads, asks, finds and exports; `ext.js` holds `window.Study`, the registries that practice, the updater and additions hook into, and the screen «Η εφαρμογή» | installed app and reading page |
+| `reader.js` | inert stand-ins for the names of the installed-only files that the reading files mention | reading page only |
+| `make-1.js` … `make-3.js`, `more.js`, `film-1.js`, `film-2.js` | what the app makes: notes, versions, boards, revision sheets, a new course, the reading of a film | installed app only |
+| `practice.js` | «Εξάσκηση»: the entry at home, the hub, the tab, the lecture menu, the module screen, the marks area beside a slide, and the backend object that the modules' `ctx` is built on | installed app only; the app starts without it |
+| `update.js` | the app's own updater: the check on opening, «Τι αλλάζει», «Ενημέρωση», the journal | installed app only; the app starts without it |
+| `addons.js` | loads his additions from `my/addons/`, each after his yes | installed app only; the app starts without it |
+| `study-ctx.js` | builds the `ctx` object of `modules/INTERFACE.md` on that backend; defines `window.StudyCtx` | installed app, after the first screen |
+| `modules/<id>.js` | the nine modules, in the order of their cards: `quiz`, `cards`, `explain`, `papers`, `cover`, `plan`, `cases`, `oral`, `marks` | installed app, after the first screen |
+| `modules/INTERFACE.md`, `INTEGRATION.md`, `docs/`, `example.js` | the modules' contract, how they were wired in, one document per module, and the example module | nobody |
+| `vendor/marked.min.js`, `vendor/purify.min.js`, `vendor/LICENSES.md` | local copies of the two libraries that draw notes, so that the installed app needs no network for them (the reading page takes the same versions from the CDN named in `app.json`) | installed app |
+| `probe-more.js` | the checks behind «Έλεγχος εφαρμογής» | that check alone |
+
+The files `core-1.js` … `start.js` are **one script cut into pieces**: in the installed app the shell joins them and runs them as one, and on the reading page it loads them one after the other as classic scripts, which share their top-level names. So they are not modules, a name declared in one is used in another, and their order in `app.json` is their order of evaluation. `practice.js`, `update.js`, `addons.js`, `study-ctx.js` and the modules are each one self-contained script (an IIFE in strict mode); the last two groups are loaded after the first screen and may use only `window` names.
+
+Rules for changing anything here:
+
+- Change the app's files on a branch, regenerate `app.json`, run both harnesses and `release.js` (`README.md`, "Making a release"). The harnesses and the generator are in `app-harness/` and `module-harness/`, beside the repository.
+- The shell changes as rarely as possible: a newly published shell is the one thing that makes the installed app ask him for file access again. It must stay small (the release check refuses it above 36,000 bytes), add nothing to the page but `StudyShell` and `__ran`, and keep every sentence its screens tell him to type answered by a skill.
+- No code here calls `fs.rm` or `fs.rmdir`: what the app removes goes to the Trash, and the updater moves aside.
+- `app.json` on `main` is what every installed app reads when it looks for a new version, and the archive of `main` is what it installs.

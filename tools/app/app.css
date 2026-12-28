@@ -1,0 +1,352 @@
+:root {
+  /* Layout: course sidebar | one reading column of about 68 characters | slide panel that opens beside it. */
+  --page: #f4f5f3;
+  --panel: #ffffff;
+  --ink: #17201f;
+  --ink-soft: #55615f;
+  --line: #dde2df;
+  --accent: #0f6e63;
+  --accent-wash: #dcefeb;
+  --warn: #8a5a00;
+  --warn-wash: #f7ecd2;
+  --font-body: "Noto Sans", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  --font-display: "Noto Serif", Georgia, "Times New Roman", serif;
+  --radius: 10px;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --page: #101615; --panel: #182120; --ink: #e9efed; --ink-soft: #9fb0ac; --line: #2a3634;
+    --accent: #6fd3c2; --accent-wash: #173a35; --warn: #f0c36a; --warn-wash: #3a2f14;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --page: #101615; --panel: #182120; --ink: #e9efed; --ink-soft: #9fb0ac; --line: #2a3634;
+  --accent: #6fd3c2; --accent-wash: #173a35; --warn: #f0c36a; --warn-wash: #3a2f14;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { height: 100%; margin: 0; overflow: hidden; }
+body { background: var(--page); color: var(--ink); font-family: var(--font-body); font-size: 17px; line-height: 1.6; }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+button:focus-visible, a:focus-visible, textarea:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.app { display: grid; grid-template-columns: 264px minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); height: 100%; position: relative; }
+.side { background: var(--panel); border-right: 1px solid var(--line); overflow-y: auto; min-height: 0; padding: 18px 12px; display: flex; flex-direction: column; gap: 6px; }
+.brand { font-family: var(--font-display); font-size: 20px; padding: 4px 10px 12px; }
+.side h2 { font-size: 12px; font-weight: 600; color: var(--ink-soft); margin: 12px 10px 2px; letter-spacing: 0.02em; }
+.nav { display: block; width: 100%; text-align: left; padding: 9px 10px; border-radius: 8px; min-height: 40px; }
+.nav:hover { background: var(--accent-wash); }
+.nav[aria-current="true"] { background: var(--accent-wash); color: var(--accent); font-weight: 600; }
+.nav small { display: block; color: var(--ink-soft); font-weight: 400; font-size: 13px; }
+.foot { margin-top: auto; padding: 12px 10px 0; font-size: 13px; color: var(--ink-soft); display: flex; flex-direction: column; gap: 8px; }
+/* Three rows: the line of a run that makes something here (#make-bar; no height while there is none), the page, the question bar. */
+.main { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; min-width: 0; min-height: 0; }
+.main.with-slide { grid-template-columns: minmax(0, 1fr) minmax(320px, 46%); }
+.making { grid-column: 1; grid-row: 1; }
+.read { grid-column: 1; grid-row: 2; }
+.dock { grid-column: 1; grid-row: 3; }
+.slide { grid-column: 2; grid-row: 1 / span 3; }
+.read { --pad: clamp(16px, 4vw, 44px); overflow-y: auto; min-height: 0; padding: 0 var(--pad) 80px; }
+/* The bar stays at the top of the reading column while he scrolls: the way back and the lecture's buttons are always in reach. */
+.topbar { position: sticky; top: 0; z-index: 1; display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: center; margin: 0 calc(-1 * var(--pad)) 14px; padding: 12px calc(var(--pad) + max(0px, (100% - 68ch) / 2)) 10px; background: var(--page); border-bottom: 1px solid transparent; }   /* its buttons line up with the reading column */
+.topbar.stuck { border-bottom-color: var(--line); }
+.topbar .row { display: contents; }       /* the slot's buttons wrap one by one with the rest of the bar */
+.topbar .tab, .topbar .menu { min-height: 36px; padding: 5px 12px; }
+.topbar .error { min-height: 0; }
+.crumb:empty { display: none; }
+.menu { display: none; border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; min-height: 40px; background: var(--panel); }
+.crumb { color: var(--ink-soft); font-size: 14px; }
+.col { max-width: 68ch; margin: 0 auto; }
+h1 { font-family: var(--font-display); font-weight: 600; font-size: 30px; line-height: 1.2; margin: 0 0 6px; text-wrap: balance; }
+.sub { color: var(--ink-soft); margin: 0 0 18px; font-size: 15px; }
+.tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 18px; }
+.tab { border: 1px solid var(--line); border-radius: 999px; padding: 7px 14px; min-height: 38px; background: var(--panel); }
+.tab[aria-selected="true"], .tab[aria-pressed="true"] { background: var(--accent-wash); border-color: var(--accent); color: var(--accent); font-weight: 600; }
+.tab.done { border-color: var(--accent); color: var(--accent); }     /* a film he has already read */
+span.tab { display: inline-flex; align-items: center; color: var(--ink-soft); }
+.sec { font-size: 15px; font-weight: 600; color: var(--ink-soft); margin: 26px 0 10px; }
+.sec + .cards { margin-bottom: 22px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.films { margin: 0 0 18px; display: flex; flex-direction: column; gap: 8px; }
+.films h3 { font-size: 16px; font-weight: 600; margin: 0; }
+.phrase { margin: 0; background: var(--page); border: 1px solid var(--line); border-radius: 8px; padding: 9px 12px; overflow-wrap: anywhere; user-select: all; }
+.waitfile { padding-top: 12px; border-top: 1px solid var(--line); }
+.waitfile b { overflow-wrap: anywhere; }
+.pager { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; margin: 32px 0 0; padding-top: 16px; border-top: 1px solid var(--line); }
+.pager .quiet { text-align: left; max-width: 100%; }
+.pager .quiet:last-child { margin-left: auto; text-align: right; }
+.pager small { display: block; color: var(--ink-soft); font-size: 13px; }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; }
+.card { text-align: left; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; display: flex; flex-direction: column; gap: 4px; min-height: 92px; }
+button.card:hover { border-color: var(--accent); }
+.card b { font-weight: 600; }
+.card span { color: var(--ink-soft); font-size: 14px; }
+.card img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 6px; background: #000; margin-bottom: 6px; }
+.pill { align-self: flex-start; font-size: 12.5px; border-radius: 999px; padding: 1px 9px; background: var(--warn-wash); color: var(--warn); }
+.pill.ok { background: var(--accent-wash); color: var(--accent); }
+.empty { color: var(--ink-soft); padding: 18px 0; }
+/* «Έλεγχος εφαρμογής»: one quiet link under everything on the first screen of the installed app, and its short list. */
+.probe { margin: 40px 0 0; padding-top: 12px; border-top: 1px solid var(--line); color: var(--ink-soft); font-size: 13.5px; }
+.probe p { margin: 0 0 6px; }
+.probe button { color: inherit; text-decoration: underline; padding: 0; min-height: 30px; }
+.probe button[disabled] { opacity: 0.6; cursor: default; }
+.probe ul { margin: 8px 0; padding-left: 20px; overflow-wrap: anywhere; }
+.probe button.quiet { text-decoration: none; padding: 7px 12px; margin-top: 6px; }       /* what probe-more.js offers to try */
+/* One or two calm lines over that link, when the app has something to say after it opened (a restart test that ended, a newer app in the folder). */
+/* Calm lines above the page (Study.notices): they stay while he moves from screen to screen. */
+#notices { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
+#notices:empty { display: none; }
+.notice { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; padding: 8px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); font-size: 14px; }
+.notice > span { flex: 1 1 32ch; min-width: 0; overflow-wrap: anywhere; }
+/* The screen «Η εφαρμογή»: at its bottom, what he would read to Claude when something does not work. */
+.apptech { margin: 28px 0 0; color: var(--ink-soft); font-size: 13px; overflow-wrap: anywhere; user-select: text; }
+.apptech p { margin: 0 0 4px; }
+.homefoot { margin: 28px 0 0; color: var(--ink-soft); font-size: 13.5px; }
+.homefoot:empty { display: none; }
+.homefoot p { margin: 0 0 6px; }
+.box { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px; margin: 0 0 18px; display: flex; flex-direction: column; gap: 10px; }
+.box h2 { font-size: 17px; margin: 0; }
+.box p { margin: 0; }
+.drop { border: 2px dashed var(--line); border-radius: var(--radius); padding: 18px; text-align: center; color: var(--ink-soft); margin: 0 0 18px; }
+.drop.over { border-color: var(--accent); background: var(--accent-wash); color: var(--accent); }
+.field { width: 100%; font: inherit; color: var(--ink); background: var(--page); border: 1px solid var(--line); border-radius: 8px; padding: 9px 12px; }
+.md { overflow-wrap: anywhere; }
+.md h1 { font-size: 28px; }
+.md h2 { font-family: var(--font-display); font-weight: 600; font-size: 21px; margin: 30px 0 8px; padding-top: 12px; border-top: 1px solid var(--line); text-wrap: balance; }
+.md h3 { font-size: 17px; margin: 20px 0 6px; }
+.md p, .md ul, .md ol { margin: 8px 0; }
+.md li { margin: 5px 0; }
+.md blockquote { margin: 12px 0; padding: 10px 14px; background: var(--warn-wash); color: var(--warn); border-radius: 8px; }
+.md blockquote p { margin: 0; }
+.md .tablewrap { overflow-x: auto; margin: 12px 0; }
+.md table { border-collapse: collapse; min-width: 100%; font-size: 15.5px; font-variant-numeric: tabular-nums; }
+/* Cells keep whole words (the page's «anywhere» would let a narrow column cut Greek terms in the middle); a table that is too wide scrolls sideways in its .tablewrap. */
+.md th, .md td { border: 1px solid var(--line); padding: 7px 10px; text-align: left; vertical-align: top; overflow-wrap: normal; }
+.md th { background: var(--accent-wash); font-weight: 600; }
+.md img { max-width: 100%; border-radius: 8px; border: 1px solid var(--line); }
+.md details { border: 1px solid var(--line); border-radius: 8px; padding: 8px 14px; margin: 12px 0; background: var(--panel); }
+.md summary { cursor: pointer; font-weight: 600; min-height: 32px; display: flex; align-items: center; }
+.md a { color: var(--accent); }
+.md a.slide { display: inline-block; text-decoration: none; background: var(--accent-wash); border-radius: 6px; padding: 0 7px; font-size: 14px; font-weight: 600; white-space: nowrap; }
+.md a.slide.on { background: var(--accent); color: var(--page); }
+.md code { background: var(--accent-wash); border-radius: 4px; padding: 1px 5px; font-size: 0.92em; }
+.md .ref { white-space: nowrap; color: var(--ink-soft); font-size: 0.9em; }       /* a slide reference in an export: plain text */
+.md .found { background: var(--accent-wash); outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }   /* the line «Βρες» led to */
+.md .morfi { color: var(--ink-soft); font-size: 14px; }       /* the line that says in which style a notes file is written */
+/* A figure from his slides inside the notes: as wide as the column allows, its caption under it; pressing it opens the slide beside the notes. */
+.md figure { margin: 14px 0; }
+.md figure.fig img { display: block; margin: 0 auto; cursor: zoom-in; }
+.md img[role="button"]:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.md figcaption { color: var(--ink-soft); font-size: 14px; margin-top: 6px; text-align: center; }
+/* A diagram of the notes. The drawing library's own colours are taken out (drawDiagrams) and these rules colour it from the
+   page's tokens, so that it follows light and dark, and paper. EXPORT_CSS has the same rules in the colours of an exported file. */
+.md .diagram { padding: 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); overflow-x: auto; }
+.md .diagram svg { display: block; margin: 0 auto; max-width: 100%; height: auto; font-family: var(--font-body); font-size: 16px; }
+.md .diagram .node rect, .md .diagram .node polygon { fill: var(--accent-wash); stroke: var(--accent); stroke-width: 1px; }
+.md .diagram rect.background { fill: none; stroke: none; }
+.md .diagram .edgeLabel rect.background { fill: var(--panel); }
+.md .diagram .flowchart-link { fill: none; stroke: var(--ink-soft); stroke-width: 1.5px; }
+.md .diagram .arrowMarkerPath { fill: var(--ink-soft); stroke: var(--ink-soft); }
+.md .diagram text { fill: var(--ink); stroke: none; }
+.md .diagram .node .label text { text-anchor: middle; }
+/* A diagram that is not drawn (not yet, or not at all) shows the text of its block, which reads as a list of arrows. */
+.md .diagram pre { margin: 0; white-space: pre-wrap; font: 14px/1.5 ui-monospace, Menlo, Consolas, monospace; color: var(--ink-soft); }
+.md .diagram .note { margin: 8px 0 0; }
+.md .diagram .note:empty { display: none; }
+/* «Πώς θέλω τις σημειώσεις μου»: one block for each of the five choices. */
+.choice { margin: 0 0 18px; padding: 14px 16px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); display: flex; flex-direction: column; gap: 8px; }
+.choice h2 { font-size: 17px; margin: 0; }
+.choice p, .choice ul { margin: 0; }
+.choice ul { padding-left: 1.2em; }
+/* «Βρες»: the field on top of the course list, and what it finds. */
+.find { display: flex; flex-direction: column; gap: 3px; padding: 0 2px 8px; font-size: 12px; font-weight: 600; color: var(--ink-soft); letter-spacing: 0.02em; }
+.find .field { font-size: 15px; font-weight: 400; letter-spacing: 0; min-height: 40px; }
+.hits { display: flex; flex-direction: column; gap: 6px; margin: 0 0 18px; }
+.hits h3 { font-size: 16px; font-weight: 600; margin: 8px 0 0; }
+.hit { display: block; width: 100%; text-align: left; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; overflow-wrap: anywhere; }
+.hit:hover { border-color: var(--accent); }
+.hit small { display: block; color: var(--ink-soft); font-size: 13px; }
+.hit mark { background: var(--accent-wash); color: var(--accent); font-weight: 600; border-radius: 3px; padding: 0 2px; }
+/* A film: the picture first, everything that answers it folded away under it. */
+.film { display: block; padding: 0; margin: 0 0 4px; border-radius: 8px; cursor: zoom-in; max-width: 100%; }
+.film img { display: block; max-width: 100%; max-height: 64vh; border-radius: 8px; border: 1px solid var(--line); background: #000; }
+.facts { margin: 0 0 14px; padding: 0; list-style: none; font-size: 15px; color: var(--ink-soft); }
+.facts b { font-weight: 600; color: var(--ink); }
+.fold { border: 1px solid var(--line); border-radius: 8px; padding: 0 14px; margin: 12px 0; background: var(--panel); }
+.fold > summary { cursor: pointer; font-weight: 600; min-height: 44px; display: flex; align-items: center; gap: 8px; }
+.fold > summary::before { content: "›"; color: var(--ink-soft); width: 0.7em; }
+.fold[open] > summary::before { transform: rotate(90deg); }
+.fold[open] { padding-bottom: 10px; }
+.fold.ai { border-color: var(--warn); }
+.fold.ai > summary { color: var(--warn); background: var(--warn-wash); margin: 0 -14px; padding: 0 14px; border-radius: 7px; }
+.fold.ai[open] > summary { border-radius: 7px 7px 0 0; margin-bottom: 8px; }
+/* «Εξαγωγή»: a small list of choices at its button. It is laid over the window (fixed, placed by the script), so that no
+   scrolling box it happens to sit in can cut it. */
+.exp { display: inline-flex; }
+.pop { position: fixed; z-index: 4; width: max-content; max-width: min(320px, calc(100vw - 16px)); background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 6px; display: flex; flex-direction: column; gap: 2px; box-shadow: 0 6px 24px rgba(0, 0, 0, 0.16); }
+.pop button { text-align: left; border-radius: 8px; padding: 8px 10px; min-height: 40px; }
+.pop button:hover { background: var(--accent-wash); }
+.pop button[disabled] { opacity: 0.55; cursor: default; }
+.pop .note { padding: 4px 10px; overflow-wrap: anywhere; }
+.pop .note:empty { display: none; }
+.printdoc { display: none; }
+.slide { background: var(--panel); border-left: 1px solid var(--line); display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+.slidebar { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+.slidebar b { flex: 1; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.icon { border: 1px solid var(--line); border-radius: 8px; min-width: 40px; min-height: 40px; padding: 0 10px; white-space: nowrap; flex: none; }
+.slidewhere { align-self: flex-start; margin: 10px 12px 0; }
+/* What other parts of the app put on its screens (ext.js). A slot lays nothing out itself: its pieces stand where the
+   slot is, as if they were written there. What stands beside a slide must not take the picture's room: it never
+   grows with the panel, is at most a third of it high, and scrolls inside itself. */
+.slot { display: contents; }
+#slide-extra { flex: none; max-height: min(33%, 200px); overflow-y: auto; padding: 8px 12px; border-bottom: 1px solid var(--line); display: flex; flex-direction: column; gap: 6px; }
+#slide-extra:empty { display: none; }
+/* What is in the box centres itself with auto margins, not with justify-content: an enlarged slide is wider than the box,
+   and one centred by the box would overflow to the left as well, where no scrolling reaches. Auto margins count as
+   zero once the picture is wider than the box, so it starts at the left edge and all of it can be scrolled to. */
+.slidebody { flex: 1; overflow: auto; padding: 12px; display: flex; align-items: flex-start; justify-content: flex-start; }
+.slidebody > * { margin-left: auto; margin-right: auto; }
+.slidebody img { width: 100%; height: auto; border-radius: 6px; background: #fff; }
+.slidebody img.zoom { width: 200%; max-width: none; }
+/* The bar at the bottom of every screen: one line to ask from. It opens into a panel (.open) that holds the conversation
+   of the place he is on, over the same bar. */
+.dock { border-top: 1px solid var(--line); background: var(--panel); padding: 10px clamp(16px, 4vw, 44px) 12px; display: flex; flex-direction: column; gap: 10px; min-height: 0; }
+.dock.over { outline: 2px dashed var(--accent); outline-offset: -5px; }       /* a picture held over it: let go, and it goes with the question */
+.chathead { width: 100%; max-width: 68ch; margin: 0 auto; display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: center; }
+.chathead b { flex: 1; min-width: 12ch; font-weight: 600; font-size: 15px; }
+.chathead .exp > button { font-size: 13px; min-height: 30px; padding: 3px 10px; }
+.chathead .note:empty { display: none; }
+.docklog { max-height: min(50vh, 640px); overflow-y: auto; display: flex; flex-direction: column; gap: 10px; width: 100%; max-width: 68ch; margin: 0 auto; }
+.docklog .turn { background: var(--page); }
+.docklog .empty { padding: 4px 0; margin: 0; font-size: 15px; }
+.dockbar { width: 100%; max-width: 68ch; margin: 0 auto; display: flex; flex-direction: column; gap: 6px; }
+.dockbar .row { flex-wrap: nowrap; }
+.dockbar label { flex: 1; min-width: 0; }
+.dockbar .error { min-height: 0; }        /* no empty line under the box: the bar stays low */
+.hints { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
+.hints::-webkit-scrollbar { display: none; }
+.hints .tab { flex: none; color: var(--ink-soft); }
+.pics { display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: center; }
+.pic { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; border: 1px solid var(--line); border-radius: 8px; padding: 4px 6px; background: var(--page); font-size: 13px; }
+.pic img { width: 40px; height: 40px; object-fit: cover; border-radius: 4px; background: #000; flex: none; }
+.pic > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 22ch; }
+/* «Ρώτα για αυτό»: laid over the window at the end of the passage he selected (placed by the script). */
+button.askabout { position: fixed; z-index: 4; min-height: 34px; padding: 5px 12px; font-size: 14px; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2); }
+.dock textarea { flex: 1; min-width: 0; min-height: 44px; max-height: 140px; resize: none; font: inherit; color: var(--ink); background: var(--page); border: 1px solid var(--line); border-radius: 8px; padding: 9px 12px; }
+.small { font-size: 13px; min-height: 30px; padding: 3px 10px; white-space: nowrap; }
+.row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.stack { display: flex; flex-direction: column; gap: 10px; }
+.primary { background: var(--accent); color: var(--page); border-radius: 8px; padding: 9px 16px; min-height: 42px; font-weight: 600; }
+.primary[disabled] { opacity: 0.55; cursor: default; }
+.quiet { border: 1px solid var(--line); border-radius: 8px; padding: 7px 12px; min-height: 38px; background: var(--panel); }
+.note { color: var(--ink-soft); font-size: 14px; }
+.error { color: var(--warn); font-size: 14px; min-height: 1em; }
+.turn { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 16px; }
+.turn .q { font-weight: 600; margin: 0 0 6px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.turn .who { color: var(--ink-soft); font-size: 13px; margin: 0 0 4px; }
+.turn .answer.live { white-space: pre-wrap; overflow-wrap: anywhere; }       /* while it is being written it is plain text */
+.turn > .note { margin: 6px 0 0; }
+.turn .acts { margin-top: 8px; gap: 6px; }
+.turn .acts > button, .turn .acts > .exp > button { font-size: 14px; min-height: 32px; padding: 4px 12px; border-radius: 8px; }
+.turn .acts > button[disabled] { opacity: 0.55; cursor: default; }
+/* The line on top of every screen that says what the run that makes notes here is doing, until he closes it. It is a row
+   of its own over the page, not a part of the bar that may scroll away with it: what the run is doing and its «Σταμάτα»
+   stay in sight wherever he reads meanwhile, in every size of window. It is as wide as the reading column (the margin is
+   counted in the page's own letter size, which is why the smaller size is set on the text inside). */
+.making { --pad: clamp(16px, 4vw, 44px); margin: 10px max(var(--pad), calc((100% - 68ch) / 2)) 4px; display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; padding: 8px 12px; border: 1px solid var(--accent); border-radius: 8px; background: var(--accent-wash); }
+.making > span { font-size: 14px; }
+.making.halt { border-color: var(--warn); background: var(--warn-wash); }
+.making > span:first-child { flex: 1 1 32ch; min-width: 0; overflow-wrap: anywhere; }
+.making .note:empty { display: none; }
+/* What starts such a run is offered only where Claude can be asked from. */
+body:not(.can-make) .makehere { display: none; }
+.makerow { margin: 0 0 14px; }
+/* What is done here beside the notes: a request that a screen waits for, the fields he writes in, a film and its steps. */
+body:not(.can-see) .seehere { display: none; }       /* reading a film here needs a view that can send pictures to Claude */
+.waitline { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; padding: 8px 12px; margin: 0 0 12px; border: 1px solid var(--accent); border-radius: 8px; background: var(--accent-wash); font-size: 14px; }
+.waitline > span:first-child { flex: 1 1 24ch; min-width: 0; overflow-wrap: anywhere; }
+.formrow { display: flex; flex-direction: column; gap: 4px; }
+.formrow > span { font-size: 14px; font-weight: 600; }
+textarea.field { display: block; min-height: 72px; resize: vertical; line-height: 1.5; }
+.tab[aria-current="step"] { background: var(--accent-wash); border-color: var(--accent); color: var(--accent); font-weight: 600; }
+.film.still { cursor: default; }
+.film.again img { max-height: 36vh; }       /* the film once more, over the AI's reading and over the comparison: smaller, so that both are in sight */
+.caption { margin: 0; padding: 8px 14px; border-left: 3px solid var(--accent); background: var(--page); border-radius: 0 8px 8px 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.box.ai { border-color: var(--warn); }
+.box.ai > h2 { color: var(--warn); }
+/* The slide he drags a rectangle on, to cut its film out by hand: blurred, so that its caption cannot be read meanwhile. */
+.cropper { position: relative; align-self: flex-start; max-width: 100%; overflow: hidden; border: 1px solid var(--line); border-radius: 8px; cursor: crosshair; touch-action: none; user-select: none; -webkit-user-select: none; }
+.cropper img { display: block; max-width: 100%; max-height: 62vh; filter: blur(7px); pointer-events: none; }
+.cropper .sel { position: absolute; border: 2px solid var(--accent); background: var(--accent-wash); opacity: 0.55; pointer-events: none; }
+.scrim { display: none; }
+@media (max-width: 1200px) {
+  .app { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }
+  .side { position: absolute; inset: 0 auto 0 0; width: min(300px, 86vw); z-index: 3; transform: translateX(-102%); transition: transform 0.18s ease; }
+  .app.open .side { transform: none; }
+  .app.open .scrim { display: block; position: absolute; inset: 0; background: rgba(0, 0, 0, 0.4); z-index: 2; }
+  .menu { display: inline-flex; align-items: center; }
+}
+/* The same drawer in a wide window while a slide is open (.folded), so that the notes keep a readable width beside it. Keep the two blocks alike. */
+.app.folded { grid-template-columns: minmax(0, 1fr); }
+.app.folded .side { position: absolute; inset: 0 auto 0 0; width: min(300px, 86vw); z-index: 3; transform: translateX(-102%); transition: transform 0.18s ease; }
+.app.folded.open .side { transform: none; }
+.app.folded.open .scrim { display: block; position: absolute; inset: 0; background: rgba(0, 0, 0, 0.4); z-index: 2; }
+.app.folded .menu { display: inline-flex; align-items: center; }
+@media (max-width: 820px) {
+  .main.with-slide { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(160px, 1fr) minmax(0, 40%) auto; }
+  .main.with-slide .docklog { max-height: 22vh; }
+  /* Notes, slide and conversation stacked in one narrow window: the slide and the notes give way, so that the conversation he opened can be read. */
+  .main.with-slide.chat { grid-template-rows: auto minmax(90px, 1fr) minmax(0, 28%) auto; }
+  .main.with-slide .slide { grid-column: 1; grid-row: 3; border-left: 0; border-top: 1px solid var(--line); }
+  .main.with-slide .dock { grid-row: 4; }
+}
+/* The same stack in a window that is short as well (half a laptop screen, beside Claude): the slide gets about half of
+   the height and is fitted whole into its box, so that it can be read beside the notes without scrolling inside the box
+   («Μεγέθυνση» still enlarges it), and the bar keeps to its one line. Not in a tall narrow window (the iPad upright):
+   there the slide has the full width and room below. */
+@media (max-width: 820px) and (max-height: 900px) {
+  .main.with-slide .hints { display: none; }
+  .main.with-slide:not(.chat) { grid-template-rows: auto minmax(120px, 1fr) minmax(0, 48%) auto; }
+  .main.with-slide .slidebody img:not(.zoom) { align-self: center; width: auto; max-width: 100%; max-height: 100%; }
+  /* With the conversation open as well, the slide keeps room to be read: the conversation gives up some of its height and the notes theirs. */
+  .main.with-slide.chat { grid-template-rows: auto minmax(60px, 1fr) minmax(0, 42%) auto; }
+  .main.with-slide.chat .docklog { max-height: 18vh; }
+  /* What stands beside the slide (the marks of «Εξάσκηση») folds away while the conversation is open too: there every
+     pixel it takes comes out of the picture. It is back the moment he closes the conversation. */
+  .main.with-slide.chat #slide-extra { display: none; }
+}
+/* In a short window the bar scrolls away with the page: kept on top it would leave too little room to read. */
+@media (max-height: 600px), (max-width: 820px) and (max-height: 900px) { .topbar { position: static; } }
+/* In a short window the bar keeps to its one line (no suggestions over the box) and the conversation takes less of the height. */
+@media (max-height: 600px) { .hints { display: none; } .docklog { max-height: 38vh; } }
+@media (prefers-reduced-motion: reduce) { .side { transition: none; } }
+/* On paper (and in a PDF): the content column alone, on white, with nothing cut by the window. «Εκτύπωση ή PDF» draws the
+   document into #print and sets body.printing, so that exactly that document is printed, with every fold open. */
+@media print {
+  :root:not([data-theme="none"]), :root[data-theme="dark"] {      /* written to outweigh both forms of the dark theme above */
+    --page: #ffffff; --panel: #ffffff; --ink: #000000; --ink-soft: #444444; --line: #bbbbbb;
+    --accent: #0b5248; --accent-wash: #e6f1ef; --warn: #6b4500; --warn-wash: #f6eed9;
+    color-scheme: light;
+  }
+  html, body { height: auto; overflow: visible; }
+  body { font-size: 11.5pt; }
+  .side, .scrim, .dock, .slide, .topbar, .making, .pager, .tabs, .makerow, .pop, .askabout { display: none !important; }
+  .app, .main, .read { display: block; height: auto; min-height: 0; overflow: visible; position: static; }
+  .read { padding: 0; }
+  .col { max-width: none; }
+  body.printing .app { display: none; }
+  body.printing .printdoc { display: block; }
+  .md h1, .md h2, .md h3 { break-after: avoid; }
+  .md table, .md tr, .md img, .md blockquote, .md pre, .md figure { break-inside: avoid; }     /* a table longer than a page still breaks, between rows */
+  .md .diagram { overflow: visible; }
+  .md figure { margin-left: 1px; margin-right: 1px; }      /* room for the frame of a figure or a diagram at the edge of the paper */
+  .md .diagram svg { min-width: 0 !important; }       /* on paper a wide drawing is fitted to the page */
+  .md .tablewrap { overflow: visible; padding: 0 1px; }        /* room for the table's outer rule at the edge of the paper */
+  .md table { font-size: 10pt; }
+  .md details { border: 0; padding: 0; background: none; }
+  .md summary { min-height: 0; }
+  .md img { max-height: 90vh; }
+  .md a { color: inherit; text-decoration: none; }
+}

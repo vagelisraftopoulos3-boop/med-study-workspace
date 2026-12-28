@@ -258,7 +258,7 @@ Rules for the digest:
 - `figure` describes in Greek what any picture or chart shows: labels, axes, values, arrows and what they connect, what is being compared.
 - For a diagnostic image (`xray` or `imaging`), `figure` holds only what kind of image it is and what the slide's own caption or text labels say, word for word; the projection only if the slide states it; that an arrow or mark is there, without saying what it points at; «χωρίς λεζάντα» if there is none. Do not add findings of your own. Do not copy a patient's name or record number that is visible on such an image.
 - `emphasis` lists what the slide itself makes prominent (bold, colour, size, boxes).
-- `problems` lists only what you could **not read** with confidence. Write `—` when there is none. This field decides which slides are named at the top of the notes (the one exception, for digests from before `remarks` existed, is under "notes.md").
+- `problems` lists only what you could **not read** with confidence. Write `—` when there is none. This field decides which slides are named at the top of the notes (the one exception, for digests from before `remarks` existed, is under "notes.md"). It also decides what the app's «Εξάσκηση» may use: a slide with anything under `problems` (or with `[δυσανάγνωστο]` in its text or figure) is left out of practice as unreadable, and he is told how many were left out; a slide that has only a remark never is. So a remark written under `problems` costs him that slide in every quiz, card and case.
 - `remarks` holds anything else worth knowing that is not a reading problem: an image with no caption, an abbreviation the slide never expands, a spelling slip on the slide itself, a correction you made to this entry later (with its date). Write `—` when there is none.
 
 ### notes.md
@@ -277,7 +277,11 @@ Rules for the digest:
 Πέντε έως επτά γραμμές: ο σκελετός της διάλεξης.
 
 ## 1. Ορισμός
-- Κλινικό σύνδρομο με … [σ. 8](slides/p008.png)
+Η **καρδιακή ανεπάρκεια** είναι κλινικό σύνδρομο στο οποίο … Αυτό συμβαίνει επειδή … [σ. 8](slides/p008.png) [σ. 9](slides/p009.png)
+
+Τα κύρια συμπτώματα είναι:
+- … [σ. 9](slides/p009.png)
+- … [σ. 9](slides/p009.png)
 - ↳ Επεξήγηση: …
 
 ## 2. Αίτια
@@ -304,19 +308,20 @@ Rules for the digest:
 
 Rules for notes:
 
-- **Written in Greek, also when the slides are in English.** Translate the content into Greek and give the slide's own English term in parentheses the first time it appears. Where you know no standard Greek term, keep the English term as it is; do not invent one. Every Greek rendering that is yours and not the slides' goes into `glossary.md` marked «απόδοση του AI, έλεγξέ την».
+- **Written in Greek, also when the slides are in English.** Translate the content into Greek and give the slide's own English term in parentheses the first time it appears, after a medical term only, never after ordinary words («απότομη, σταδιακή ή κληρονομική έναρξη», not «απότομη (abrupt), σταδιακή (gradual)»). Where you know no standard Greek term, keep the English term as it is; do not invent one. Every Greek rendering that is yours and not the slides' goes into `glossary.md` marked «απόδοση του AI, έλεγξέ την».
 - Follow the order of the lecture. One numbered `##` section per part of the lecture; `###` inside a long section is fine.
-- In the numbered sections every point that comes from a slide ends with its slide link, and a point with no link must start with «↳ Επεξήγηση:». «Με μια ματιά» and the self-check **questions** carry no links: they only restate what is linked below.
+- **Written to be read.** A numbered section reads as an explanation, not as a row of dots. It opens with a short paragraph of connected sentences in plain, natural Greek: what this is, why it happens, how it ties to what came before, as far as the slides say it. Mechanisms, reasoning and cause and effect are written as whole sentences, not as fragments joined by arrows. A chain of events is a paragraph of connected sentences, the steps that belong together in one sentence, with the links at the end of the paragraph; a diagram with many boxes is no reason for a list with a box on each line: give its main path and its outcome, and its side branches in a sentence or two. A list (`- `) stands only where the lecture's content is a list (causes, symptoms and signs, criteria, classes of drugs), under a sentence that introduces it. Numbered steps are only for something he must be able to recite or carry out in order (an algorithm of management, the steps of an examination or a procedure): six at most, each a whole sentence. Key terms are in **bold** the first time they matter, so the eye finds them when revising; never a whole sentence in bold. Paragraphs stay small, four or five sentences at most. Nothing of the lecture's material is dropped for the sake of form: every slide with content is still covered.
+- In the numbered sections every point that comes from a slide ends with its slide link, and a point with no link must start with «↳ Επεξήγηση:». A point is a paragraph, a list item (at any depth) or a table. A paragraph says only what its slides say and ends with the links of all the slides it came from; keep it to one or two slides, three at most, so that he can find where each sentence came from. Only a short sentence that merely introduces the list or table under it and ends with a colon («Τα κριτήρια είναι:») needs no link; if it states anything else, or a number, it carries its link. Flowing prose does not loosen this rule: whatever you add to make the slides understandable (a connection, the «why» the slides do not give, the clinical meaning) is never woven into a linked paragraph. It stands under it on a line of its own, «- ↳ Επεξήγηση: …», whole on that one line. Inside a linked paragraph a «because» or «therefore» stands only where the slide itself states the connection, in words or as an arrow of its figure. «Με μια ματιά» and the self-check **questions** carry no links: they only restate what is linked below.
 - The style of the notes (length, tables, diagrams, figures, self-check questions) is the one that holds for the lecture under **Note styles**, and the «Μορφή:» line under the subtitle states it. The rules in this list describe `κανονικές` notes with the default choices; "What the five choices mean" below says what changes with each other value. Nothing in a style changes the rules about sources.
 - Tables for anything the slides compare or classify (types, stages, criteria, drug classes). Every filled cell must be covered by a slide link: one line «Πηγή πίνακα: [σ. 15](…)» directly under the table when the whole table comes from one slide; one link at the end of a row when that row comes from one slide; otherwise a link in the cell. A cell the slides do not fill is «—». Never complete a table from general knowledge, and never present your own grouping of the slides' content as if the slides made it: say «↳ Επεξήγηση: η ομαδοποίηση είναι δική μου» under such a table.
-- Figures: say what the figure shows and link the slide; he opens the slide to see it. For diagnostic images say only what the slide's caption says.
+- Figures, diagrams and flow charts: write what the figure says about the subject, in sentences about the physiology or the disease (what leads to what, what the result is), and link the slide; he opens the slide to see it. The arrows of a figure are the slide's own statement of a connection, so a paragraph that follows them is sourced; a reason the slide does not give is still an «↳ Επεξήγηση:». Never describe the drawing itself: no arrows, boxes, colours, positions or shapes, no «η διαφάνεια έχει τίτλο…», no axes listed for their own sake, no authors or journals of a figure. The drawing is mentioned only when something on it is unclear or unlabelled and he should look, in one short sentence. For diagnostic images say only what the slide's caption says.
 - When a part of the lecture is only a title, or only uncaptioned pictures, say so in one line («Οι διαφάνειες δίνουν εδώ μόνο τον τίτλο.») instead of filling it in.
 - «Τι ξεχωρίζει στις διαφάνειες»: at most five lines, only content the slides themselves emphasise (not citations, logos or decoration). Never "what the lecturer stressed". Leave the section out when nothing qualifies.
 - New terms go to the course `glossary.md`. The notes have no separate terms section.
 - «Ερωτήσεις αυτοελέγχου»: five questions with answers folded away, unless the line «Ερωτήσεις αυτοελέγχου στο τέλος» that holds for the lecture says `όχι`. The answers carry slide links.
 - The line «Δεν διαβάστηκαν καλά» names the slides whose digest entry has something under `problems`. It is left out when there is none. One exception, for a digest from before the `remarks` field existed: there every remark about a slide stands under `problems`, so that field names far more slides than were not read. Such entries are recognised by this: none of the entries that the chat wrote has a `remarks:` line. For them the slides are the ones that the «Δεν διαβάστηκαν καλά» line of the lecture's own `notes.md` names (what the chat itself judged unread when it wrote the notes); where there is no `notes.md` yet, go by `problems`, because naming too many is the safe side. Entries that have a `remarks:` line, and the app's own entries (all of a digest the app began; those from `app-from` on in one it continued), always go by `problems`. The study app follows this same rule in every notes file, board and revision sheet it writes. So do not give a `remarks:` line to one entry of such an older digest and leave the rest: when you add one, first bring every entry of that digest to the present form, moving what is not a reading problem from `problems` to `remarks`.
 - The line «Δεν μπήκαν στις σημειώσεις» names every slide whose `kind` is not `title` or `other` and that is not linked anywhere in the notes (a link in a «Πηγή πίνακα» or «Πηγή διαγράμματος» line counts). It is left out when there is none.
-- Length follows the lecture and the «Μήκος σημειώσεων» that holds for it. In `κανονικές` notes prefer tables and short lines to prose, and use «↳ Επεξήγηση:» sparingly: about one for every three or four slides is already a lot.
+- Length follows the lecture and the «Μήκος σημειώσεων» that holds for it. In `κανονικές` notes use «↳ Επεξήγηση:» sparingly: about one for every three or four slides is already a lot.
 - Keep his stars: any point recorded under «Με αστέρι» in `learnings.md` for this lecture is marked with ★ in the notes, also after the notes are remade. Every entry under «Διορθώσεις» that concerns this lecture must still hold in remade notes.
 
 #### The «Μορφή:» line
@@ -340,22 +345,23 @@ The same lecture in any style has the same sections in the same order, the same 
 
 | | `σύντομες` | `κανονικές` | `αναλυτικές` |
 |---|---|---|---|
-| What goes in | only what he must be able to recall: definitions, classifications, criteria, numbers, names (drugs, signs, tests), and each mechanism as one line of steps joined by «→» | what every slide with content says, as the rules above describe | everything in `κανονικές`, with every mechanism, pathway and algorithm of the slides written out step by step |
-| What stays out | examples, history, citations, repeats, and figures that only illustrate what a line already says | citations, decoration | nothing the slides say |
-| Form | one line per point; no sub-bullets, no `###` subsections, no prose | short lines and tables; `###` inside a long section | numbered steps, one per line, each with its slide link; every chart explained in words (the axes, what is compared, what the slide concludes); `###` subsections |
-| «↳ Επεξήγηση:» | only where a point cannot be understood without it; at most one in a numbered section | sparingly: about one for every three or four slides is already a lot | wherever the slides are terse (keywords, a bare title, an abbreviation never expanded, a figure without words) and for a step the slides skip; at most one under each linked point, and in no section more of them than linked points. A numbered section may end with the clinical tie-in and the usual confusion of `docs/teaching.md`, one «↳ Επεξήγηση:» line each |
+| What goes in | only what he must be able to recall: definitions, classifications, criteria, numbers, names (drugs, signs, tests), and each mechanism in one or two whole sentences that say what leads to what | what every slide with content says, as the rules above describe | everything in `κανονικές`, with every mechanism, pathway and algorithm of the slides written out step by step |
+| What stays out | examples, history, citations, repeats, and figures that only illustrate what the text already says | citations, decoration | nothing the slides say |
+| Form | each section leads with one or two plain sentences that say its main point, then its key points, one line each where they are a list; no sub-bullets, no `###` subsections | as "Written to be read" above: a lead paragraph, whole sentences, lists and tables where they belong; `###` inside a long section | as `κανονικές`, with each mechanism, pathway and algorithm explained more fully: a paragraph that explains the whole (where it starts, what it causes, where it ends) and, where needed, a second for its branches, never one step to a line; `###` subsections |
+| «↳ Επεξήγηση:» | only where a point cannot be understood without it; at most one in a numbered section | sparingly: about one for every three or four slides is already a lot | wherever the slides are terse (keywords, a bare title, a figure without words) and for a step the slides skip; at most one under each paragraph or list, and in no section more of them than linked points. The abbreviations the slides never expand go together into one such line for the section. A numbered section may end with the clinical tie-in and the usual confusion of `docs/teaching.md`, one «↳ Επεξήγηση:» line each |
 | «Με μια ματιά» | three or four lines | five to seven lines | five to seven lines |
 | «Τι ξεχωρίζει στις διαφάνειες» | at most three lines | at most five | at most five |
 | Self-check questions, when on | three | five | five |
-| Rough size | about a third of `κανονικές`: some 20 to 35 words for each slide of the lecture | some 80 to 100 words for each slide | some 140 to 180 words for each slide |
+| Rough size | about a third of `κανονικές`: some 25 to 40 words for each slide of the lecture | some 90 to 120 words for each slide | some 150 to 200 words for each slide |
 
 - `σύντομες` notes are not the revision sheet. They follow the lecture section by section with a link on every point, and are what he reads to learn the lecture quickly; `revision.md` is the one-page sheet for the night before.
 - A slide that a short version leaves out is named in «Δεν μπήκαν στις σημειώσεις» as in any other notes, so he can see what was skipped.
+- In every length the size is a limit, not a hint: a section that runs more than a little over it is describing instead of explaining, and what is cut is the description, not the material. A slide that is one dense diagram gets about the room of any other slide.
 - If `σύντομες` notes come out longer than half of what `κανονικές` would be, cut again. If `αναλυτικές` notes are long only because the sentences are long, shorten the sentences, not the content.
 
 **Πίνακες.** `ναι`: a table wherever the slides themselves compare or classify things, under the table rules above; a table printed on a slide is given as a table. `όχι`: the notes have no Markdown tables. What the slides compare is written as lines, one line for each thing compared or for each row of a table printed on a slide, each with its slide link. (More tables or fewer is a free-text wish, not this line.)
 
-**Διαγράμματα.** `ναι`: one diagram in each numbered section whose slides state a mechanism, a pathway or a sequence of decision steps with at least three steps, under "Diagrams" below. At most one in a numbered section. In `σύντομες` notes at most two in the whole lecture, and there a diagram may stand in place of the line that would list the same steps. A section whose slides state no such sequence gets none. `όχι`: no diagrams.
+**Διαγράμματα.** `ναι`: one diagram in each numbered section whose slides state a mechanism, a pathway or a sequence of decision steps with at least three steps, under "Diagrams" below. At most one in a numbered section. In `σύντομες` notes at most two in the whole lecture, and there a diagram may stand in place of the sentences that would give the same steps. A section whose slides state no such sequence gets none. `όχι`: no diagrams.
 
 **Εικόνες από τις διαφάνειες.** `ναι`: each figure that the notes describe is also shown, under "Figures from his slides" below. `όχι`: figures are described and linked, and he opens the slide to see them.
 
@@ -610,10 +616,75 @@ A book is never read whole. Only the chapter he asks for is turned into images a
 
 ## my/courses/<course>/practice/
 
-Only when he asks.
+Only when he asks. Two kinds of files live here side by side, and they never mix.
+
+**What the chat skills write** (`quiz`, `cards`), directly in `practice/`:
 
 - `quiz-YYYY-MM-DD-<slug>.md`: `<slug>` is the lecture's slug, or the course's slug for a quiz on the whole course. A title line, the questions, a horizontal rule, then the answers with slide links (written relative to this file, e.g. `../lectures/07-…/slides/p021.png`).
 - `cards-<nn-slug>.tsv`: tab-separated, UTF-8, three columns `Front`, `Back`, `Source`, no header row, for import into Anki. Inside a field, tabs and line breaks become spaces and straight double quotes become «…».
+
+The app does not show these two; you give him the link.
+
+**What the app's «Εξάσκηση» writes**: one folder for each of its nine parts (the "modules"), `practice/<id>/`, made the first time that part saves something. Each module writes only inside its own folder; the app writes them, **you never do**. You may read two of them: `practice/marks/marks.json` (what he marked on his slides) and `practice/plan/exams.json` (his exam dates). An addition of his that is a module (`my/addons/`, below) keeps its files the same way under `practice/x-<name>/`.
+
+| folder | module, as he sees it | files | formats |
+|---|---|---|---|
+| `practice/quiz/` | «Κουίζ» | `questions.json`, `results.json`, `quizzes.json`, `quizzes-older.json`, `removed.json` | `study-questions/1`, `study-results/1`, `quiz-quizzes/1`, `quiz-removed/1` |
+| `practice/cards/` | «Κάρτες» | `deck.json`, `results.json` | `study-cards/1`, `study-results/1` |
+| `practice/explain/` | «Εξήγησέ το» | `attempts.json`, `results.json` | `study-explain/1`, `study-results/1` |
+| `practice/papers/` | «Παλιά θέματα» | `papers.json`, `waiting.json`, `questions.json`, and for each paper a folder `<paper>/` with `source.pdf` and `pNNN.png` (from a PDF), or `pNNN.png`, `.jpg`, `.webp` (photographs), or `source.txt` (pasted text) | `study-papers/1`, `study-papers-waiting/1`, `study-questions/1` |
+| `practice/cover/` | «Κρύψε και θυμήσου» | `state.json`, `results.json` | `study-cover/1`, `study-results/1` |
+| `practice/plan/` | «Πλάνο και συνδέσεις» | `exams.json`, `plan.json`, `links.json` | `study-exams/1`, `study-plan/1`, `study-links/1` |
+| `practice/cases/` | «Περιστατικά» | `cases.json`, `results.json` (and `removed/<case>.json`, written and moved to the Trash at once, so that a removed case can be found there) | `study-cases/1`, `study-results/1` |
+| `practice/oral/` | «Προφορικά» | `sessions.json`, `results.json` | `study-oral/1`, `study-results/1` |
+| `practice/marks/` | «Από το αμφιθέατρο» | `marks.json` | `study-marks/1` |
+
+All are JSON with a `format` line; dates are `YYYY-MM-DD` and times `YYYY-MM-DDTHH:MM`, in his local time; a lecture is named by its slug and a slide by its number. Each module's own formats are described, with examples, in `tools/app/modules/docs/<id>.md`. Four formats are shared between modules and are fixed by `tools/app/modules/INTERFACE.md` (section 7, where every field is listed):
+
+- **Questions**, `practice/<id>/questions.json`, `study-questions/1` (written by quiz for its own questions and by papers for the questions of past papers, which the quiz can ask):
+
+  ```json
+  { "format": "study-questions/1", "course": "kardiologia", "updated": "2026-12-27", "questions": [
+    { "id": "q-20261227-01-017-1", "type": "open", "text": "…", "answer": "… (σ. 17)", "answerFrom": "slides",
+      "refs": [{ "lecture": "01-kardiaki-aneparkeia", "slides": [17, 18] }], "origin": { "kind": "ai", "by": "quiz" }, "made": "2026-12-27" } ] }
+  ```
+
+  `type` is `open`, `short`, `mcq` or `truefalse`; `answerFrom` is `slides`, `paper`, `own`, `ai` or `null` (an `ai` answer is always shown under «Εκτός του υλικού σου:»); `origin.kind` is `ai`, `paper` or `own`.
+- **Results**, `practice/<id>/results.json`, `study-results/1` (every module that practises something; read by the plan). They record what happened, with no points and no totals; the file keeps the last 300 sessions:
+
+  ```json
+  { "format": "study-results/1", "module": "quiz", "course": "kardiologia", "sessions": [
+    { "id": "s-2026-12-27-18-40-1", "module": "quiz", "when": "2026-12-27T18:40", "kind": "lecture", "lecture": "01-kardiaki-aneparkeia",
+      "items": [ { "ref": "q-20261227-01-017-1", "lecture": "01-kardiaki-aneparkeia", "slides": [17, 18], "outcome": "partly", "judged": "self" } ] } ] }
+  ```
+
+  `outcome` is `right`, `partly`, `wrong` or `skipped`; `judged` is `self` (he said so), `key` or `ai`.
+- **Slide marks**, `practice/marks/marks.json`, `study-marks/1` (written by marks only; read by quiz, cards, oral, papers and plan):
+
+  ```json
+  { "format": "study-marks/1", "course": "kardiologia", "updated": "2026-12-27", "marks": [
+    { "lecture": "01-kardiaki-aneparkeia", "slide": 17, "kind": "sos", "note": "το ξαναείπε στο τέλος", "when": "2026-12-27" },
+    { "lecture": "01-kardiaki-aneparkeia", "slide": 31, "kind": "skip", "note": "", "when": "2026-12-27" } ] }
+  ```
+
+  | `kind` | he means | the label he sees |
+  |---|---|---|
+  | `sos` | he noted that this was stressed in class | «SOS» |
+  | `said` | something was said that the slide does not have; `note` holds it in his words | «Δική μου σημείωση» |
+  | `skip` | he noted that this is outside the exam material | «Εκτός ύλης» |
+  | `unclear` | he did not understand it and wants to look again | «Δεν το κατάλαβα» |
+
+  A mark is **his own record** of what happened in the lecture hall. When you use one, say it as his («το σημείωσες εσύ»), never as something known about the lecturer or the exam.
+- **Exam dates**, `practice/plan/exams.json`, `study-exams/1` (written by plan only). The line «Ημερομηνία εξέτασης» of `course.md` stays his own file and is not written by the app:
+
+  ```json
+  { "format": "study-exams/1", "course": "kardiologia", "updated": "2026-12-27", "exams": [
+    { "id": "e1", "date": "2027-01-28", "title": "Γραπτή εξέταση", "kind": "written", "lectures": "all", "note": "" } ] }
+  ```
+
+  `kind` is `written`, `oral`, `mcq`, `practical` or `other`; `lectures` is `"all"` or a list of lecture slugs.
+
+Outside its folder a module writes only two things, each on a button of his that says so: an entry in the course's `learnings.md` (quiz, explain and oral under «Με δυσκόλεψε», cases under «Απαντήσεις που κράτησα»), and a file in his Downloads folder (the cards' file for Anki, and «Εξαγωγή»). If a file under `practice/<id>/` cannot be read or is not in its format, the module says so in one line and changes nothing; do not mend such a file by hand unless he asks, and then keep its `format` line.
 
 ## my/feedback.md
 
@@ -624,28 +695,178 @@ Only when he asks.
   - Τι έκανα όταν το σκέφτηκα: …
 ```
 
+A line that a later version answered becomes «κατάσταση: έγινε στην έκδοση X» (the `update` skill does it, and so do you whenever you open this file: `CLAUDE.md`).
+
+## my/addons/
+
+His own additions to the study app (from version 1.4). An addition is a small piece of code that his Claude writes for him, **only through the `customize` skill**, which has the rules; `docs/addons.md` is the reference for writing one. The installed app loads the additions after its first screen, and runs a new or changed one only after he said yes to it in the app («Να φορτωθεί;»). An update never touches this folder, and nothing of it is sent to the iPad. Writing here always shows him a permission prompt (`.claude/settings.json`).
+
+```
+my/addons/
+  addons.json            optional: { "format": "study-addons/1", "off": false, "disabled": ["x-…"], "order": ["x-…"] }
+  README.md              in Greek, for him: one paragraph for each addition, what it does
+  x-<name>/              one folder for each addition; its name is the addition's id: x- and 2 to 30 lowercase Latin letters, digits or hyphens
+    addon.json           { "format": "study-addon/1", "id": "x-…", "title": "…", "what": "μία πρόταση", "api": 1, "made": "2027-01-10" }
+    main.js              the code: one file, at most 200 KB
+    style.css            optional; every selector starts with .x-<name> or .m-x-<name>
+    NOTES.md             what he asked for, in his words, with dates: what the addition is rebuilt from if the app's interface changes
+```
+
+- `addons.json`: `"off": true` makes the app start without any addition (the way out when the app does not open after a change; the `customize` skill writes it). `disabled` lists the additions that are switched off one by one; the app writes this list itself when he uses the switch beside an addition on its screen «Η εφαρμογή». `order` is the order of loading, the rest follow by name.
+- `addon.json`: `id` must equal the folder's name; `title` and `what` are what he reads on the app's screen and in the question «Να φορτωθεί;»; `api` is the number of the app's extension interface the addition was written for (`"api"` in `tools/app/app.json`).
+- An addition that is a practice module keeps its data in `my/courses/<course>/practice/x-<name>/`, like the built-in ones.
+- Which additions he approved is not in this folder: the app keeps it in `~/.med-study/app.json` (below), by the hash of each addition's files, so that a file that changed is asked about again.
+
 ---
 
 ## The study app and the iPad page
 
-One page file, `tools/app/index.html`, published to his own Claude account as two private pages. «Η μελέτη μου» (`app` skill) holds only that file; installed on his computer as an app it reads the study folder directly and writes the files listed under "What the study app writes" below. «Η μελέτη μου (iPad)» (`ipad` skill) holds the same file plus a published copy of his notes, and is what he opens on the iPad. They are two pages because every publish gives a page a new version, and a new version of the app's page makes the installed app ask for file access again.
+From version 1.4 the app is **a small page and a folder of code**. The page, `tools/app/index.html` (the "shell", about 36 KB), is what is published to his own Claude account; everything else of the app is in `tools/app/` of the study folder and is listed in `tools/app/app.json`. Two private pages are made from them:
 
-- `~/.med-study/workspace.json`: outside the workspace, in his home folder. One line, `{ "path": "<absolute path of the workspace>" }`. It is how the installed app finds the study folder.
-- `~/.med-study/probe.json`: the result of «Έλεγχος εφαρμογής», the link at the very bottom of the installed app's home screen, written over the one before each time he presses it. It is the app's own record of what his computer lets it do (the file functions, a few system programs, whether GitHub answers with the published version); it holds the paths of his home and study folders and nothing of his material. You never write it; read it only when he, or whoever maintains the workspace, asks what a check found. While a check runs it works in `~/.med-study/probe-tmp/`, which it removes at the end, and a restart test leaves `~/.med-study/probe-restart.json` until the app has opened again. The longer part of the check is `tools/app/probe-more.js`, which the app reads from the study folder.
-- `my/page.json`: his pages. `"app"` and `"ipad"` each hold `slug`, `url` and `page-version` (the workspace `VERSION` whose `tools/app/index.html` is published there); `"ipad"` also holds `sent`, what has been sent, so that later sends include only what changed. Either entry may be missing.
+- «Η μελέτη μου» (`app` skill) holds only the shell. Installed on his computer as an app, the shell finds the study folder, reads `app.json`, and loads the app's code from the folder each time it opens. So the app is whatever version the folder holds, and the page is published again only when a version needs a newer shell. It reads the study folder directly and writes the files listed under "What the study app writes" below.
+- «Η μελέτη μου (iPad)» (`ipad` skill) holds the same shell, the reader's part of the code under `app/`, and a published copy of his notes. It is what he opens on the iPad.
+
+They are two pages because every publish gives a page a new version, and a newly published version of the app's page makes the installed app ask for file access once more. Nothing else makes it ask: not an update of the workspace, in the app or in the chat, and not a restart.
+
+### tools/app/ and app.json
+
+Never edit anything under `tools/app/`, and never write `app.json`: a release generates it from the files, and an update replaces the whole folder.
+
+```
+tools/app/
+  index.html                 the shell: the published page. Its own screens, the loader, and the rule that puts an unfinished update back
+  app.json                   the list below
+  app.css, app.html          the app's stylesheet and markup
+  core-1.js … core-6.js      the app that reads: courses, notes, slides, the chat, search, export
+  ext.js                     the places where parts and additions hook in (`window.Study`), the screen «Η εφαρμογή»
+  reader.js                  the reading page only: stand-ins for what only the installed app has
+  make-1.js … make-3.js, more.js, film-1.js, film-2.js     installed app only: notes, revision sheets, a new course, reading a film
+  start.js                   starting up
+  practice.js                installed app only: «Εξάσκηση» and what the nine modules are given
+  update.js                  installed app only: the app's own updater
+  addons.js                  installed app only: loads his additions from my/addons/
+  study-ctx.js               builds the `ctx` object each module works through
+  modules/<id>.js            the nine modules of «Εξάσκηση» (modules/docs/, INTERFACE.md, INTEGRATION.md and example.js are documents and are not loaded)
+  vendor/                    local copies of the two libraries that draw notes (marked, DOMPurify), with their licences
+  probe-more.js              the checks behind «Έλεγχος εφαρμογής»; read by that check alone
+```
+
+`app.json` is JSON in ASCII only:
 
 ```json
 {
-  "app":  { "slug": "…", "url": "…", "page-version": "1.1.0" },
-  "ipad": { "slug": "…", "url": "…", "page-version": "1.1.0", "sent": {
-    "kardiologia": { "pages": "2026-12-28" },
-    "kardiologia/lectures/07-kardiaki-aneparkeia": { "notes": "2026-12-27", "slides": true },
-    "kardiologia/books/harrison/chapters/12": { "notes": "2026-12-28", "slides": false }
-  } }
+  "format": "study-app/1",
+  "version": "1.4.0",
+  "shell": 1,
+  "api": 1,
+  "page": { "bytes": 35908, "sha256": "…" },
+  "libs": [
+    { "name": "marked", "global": "marked", "local": "vendor/marked.min.js", "cdn": "https://cdn.jsdelivr.net/npm/marked@9.1.6/marked.min.js" }
+  ],
+  "files": [
+    { "path": "app.css", "as": "style", "reader": true, "bytes": 28737, "sha256": "…" },
+    { "path": "core-1.js", "as": "app", "reader": true, "bytes": 39273, "sha256": "…" },
+    { "path": "reader.js", "as": "app", "reader": "only", "bytes": 1023, "sha256": "…" },
+    { "path": "make-1.js", "as": "app", "bytes": 23429, "sha256": "…" },
+    { "path": "practice.js", "as": "script", "need": false, "bytes": 22000, "sha256": "…" },
+    { "path": "modules/quiz.js", "as": "script", "need": false, "after": "start", "bytes": 123263, "sha256": "…" }
+  ]
 }
 ```
 
+| field | meaning | what you use it for |
+|---|---|---|
+| `format` | `study-app/1` | |
+| `version` | the same as `VERSION` | |
+| `shell` | the lowest shell this code runs under, a whole number. The published page carries its own number (`<meta name="study-shell">`) | the `app` and `update` skills compare it with `"shell"` under `"app"` in `my/page.json`: the app's page is published again only when his page's number is lower or missing |
+| `api` | the number of the extension interface that additions are written for | `addon.json` of a new addition (`customize` skill) |
+| `page` | size and SHA-256 of `index.html` | `ipad` skill: whether the page's `index.html` is this one |
+| `libs` | the libraries loaded before the app: the installed app from `local` (so notes are drawn without the network), the reading page from `cdn` | |
+| `files`, in load order | every file of the app's code: `path` (relative to `tools/app/`), `as` (`style`, `markup`, `app` = part of the app proper, `script` = a part of its own), `need` (`false`: the app starts without it and says one line), `after: "start"` (loaded after the first screen) | |
+| `reader` on a file | `true`: installed app and reading page; `"only"`: reading page only; absent: installed app only | `ipad` skill: the files with `true` or `"only"` are what the iPad page gets, served as `app/<path>` |
+| `bytes`, `sha256` | UTF-8 length and SHA-256 (hex) of the file | `update` skill: is the folder whole; `ipad` skill: which files changed since the last send |
+
+### Files outside the study folder, in ~/.med-study/
+
+Writing anything here from the chat shows him a permission prompt (`.claude/settings.json`): these files decide which folder the app loads code from and which additions it runs.
+
+- `~/.med-study/workspace.json`: one line, `{ "path": "<absolute path of the workspace>" }`. It is how the installed app finds the study folder. The `app` skill writes it once (step 1); the app writes it again each time it connects to the folder.
+- `~/.med-study/app.json`: the installed app's settings. **Only the app writes it; you never do.** Read it only when he or the maintainer asks what the app remembers.
+
+  ```json
+  { "format": "study-app-settings/1",
+    "update": { "check": true, "seen": "1.4.0", "failed": false, "bad": null },
+    "addons": { "on": true, "loading": false, "ok": { "x-days": "<sha256>" } },
+    "told": { "<notice id>": "<key>" } }
+  ```
+
+  `update.check`: whether it looks for a new version when it opens (the checkbox «Να ελέγχει για νέα έκδοση όταν ανοίγει η εφαρμογή»). `update.seen`: the version whose list of changes he has been shown. `update.failed`: a check on opening failed and he was told once. `update.bad`: a version that did not open here and that he went back from; it is not offered on opening again. `addons.on`: the checkbox «Να φορτώνονται οι προσθήκες μου». `addons.loading`: set while additions load; found still set at a start, it means the last start did not finish, and the app then starts once without them. `addons.ok`: for each addition he said yes to, the hash of its files. `told`: the notices he closed with «Εντάξει», so that they are not shown again.
+- `~/.med-study/probe.json`: the result of «Έλεγχος εφαρμογής», the link at the very bottom of the installed app's home screen, written over the one before each time he presses it. It is the app's own record of what his computer lets it do (the file functions, a few system programs, whether GitHub answers with the published version); it holds the paths of his home and study folders and nothing of his material. You never write it; read it only when he, or whoever maintains the workspace, asks what a check found. While a check runs it works in `~/.med-study/probe-tmp/`, which it removes at the end, and a restart test leaves `~/.med-study/probe-restart.json` until the app has opened again. The longer part of the check is `tools/app/probe-more.js`, which the app reads from the study folder.
+
+### The app's own updater: .update/app/ and the journal
+
+When he presses «Ενημέρωση» in the app, the app does what the `update` skill does: it downloads the newest workspace and replaces the paths of `MANIFEST`, never `my/` and never `SOURCE`. This is the one case in which the app changes files outside `my/`, and it does it only on that press. It works in a folder of its own inside the study folder:
+
+```
+.update/                     the update skill's staging folder (its first command removes it whole)
+  app/                       everything the app's updater makes
+    journal.json             what it is doing, below
+    ws.tgz                   the download
+    new/                     the unpacked archive
+    old/                     what it replaced, at the same relative paths: nothing is deleted, it is moved aside
+    failed/                  what a put-back took out
+    check/CHANGELOG.md       the changelog it fetched to show «Τι αλλάζει»
+  app-old-<n>/               leftovers of an earlier update, only on a disk whose Trash refused them
+```
+
+`.update/` is in `.gitignore` and in no `MANIFEST`. After the new version has started well, the app moves `old/` to the Trash as «Προηγούμενη έκδοση 1.4.0 του χώρου μελέτης», and the rest of `.update/app/` with it.
+
+```json
+{ "format": "study-update/1", "state": "swapping", "from": "1.4.0", "to": "1.4.1",
+  "at": "2027-01-08T07:12:44Z", "beat": 7, "by": null,
+  "keep": ".update/app/old", "failed": ".update/app/failed",
+  "paths": [".claude/settings.json", ".claude/skills", ".gitignore", "CHANGELOG.md", "CLAUDE.md", "README.md", "SETUP.md", "docs", "templates", "tools", "MANIFEST", "VERSION"],
+  "had": [".claude/settings.json", ".claude/skills", "…"] }
+```
+
+| `state` | meaning |
+|---|---|
+| `swapping` | the app is replacing the paths, one by one (`beat` goes up before each); `VERSION` is replaced last |
+| `swapped` | all replaced; the new version has not yet started well. On its failure screens the app offers «Γύρνα στην προηγούμενη έκδοση» |
+| `confirmed` | the new version started; finished |
+| `restoring` | the app is putting the previous files back from `old/` |
+| `rolled-back` | they are back; finished, he has not been told yet |
+| `stuck` | a put-back could not move a file; the app tries again at its next start |
+| `told` | he has read the line about it; finished |
+
+`paths` is the order of the swap and `had` the paths that existed before it; `by` says who put the files back (`start`, `press`, `app`); `at` is for a person reading the file. **You never write or mend this file.** What it means for you is in the `update` skill: a journal in any state but `confirmed`, `rolled-back` or `told` is an update left half way, and the skill then puts all the workspace's files back from a fresh download, also when `VERSION` is already the newest.
+
+### my/page.json
+
+His pages. Either entry may be missing.
+
+```json
+{
+  "app":  { "slug": "…", "url": "…", "shell": 1, "page-version": "1.4.0" },
+  "ipad": { "slug": "…", "url": "…", "page-version": "1.4.0",
+    "code": { "version": "1.4.0", "page": "<sha256>", "files": { "app.css": "<sha256>", "app.html": "<sha256>", "core-1.js": "<sha256>", "…": "…" } },
+    "sent": {
+      "kardiologia": { "pages": "2026-12-28" },
+      "kardiologia/lectures/07-kardiaki-aneparkeia": { "notes": "2026-12-27", "slides": true },
+      "kardiologia/books/harrison/chapters/12": { "notes": "2026-12-28", "slides": false }
+    } }
+}
+```
+
+- `"app"`: `slug` and `url` of the app's page. `"shell"` is the number of the shell that is published there. **An `"app"` entry without `"shell"` is a page from before 1.4**: the whole older app in one file, which keeps working over a newer folder but has none of what 1.4 added. The `app` and `update` skills publish the app's page only when `"shell"` is missing or lower than `shell` in `tools/app/app.json`, never because `VERSION` moved. `page-version` is the `VERSION` at the time of that publish; no rule of 1.4 reads it (the `update` skill of 1.3 did).
+- `"ipad"`: `slug`, `url`; `code`, what the `ipad` skill last sent of the page's code: the `version` of `app.json` then, the hash of `index.html` (`page`), and under `files` the hash of each reader file by its path in `app.json`. It is written after a publish succeeded, never before. An `"ipad"` entry without `code` is a page last sent by 1.3 or earlier, which still holds the one-file app. `page-version` repeats `code.version`. `sent` is what has been sent of his material, so that later sends include only what changed.
+- The installed app never writes `my/page.json`.
+
 In `sent`, a key is a folder under `my/courses/`. `notes` is the day the text files of that folder were last sent (for a lecture: `notes.md`, `digest.md`, and its further versions, `board.md` and `revision.md` when they exist; for a chapter: its `notes.md`; for a film: `read.md` and the image), and `slides` says whether its page images are on the page. A course's own key holds `pages`: the day its `learnings.md`, `glossary.md`, `outline.md` and `revision-course.md` were last sent. A file whose last change is on or after that day, or that the page does not hold, is sent again: the day says nothing about the hour, and a file can change after a send on the same day (the study app adds to `learnings.md`, `glossary.md` and `outline.md` at any time), so a file changed on the day of the last send goes once more. These are small text files; sending one twice costs nothing.
+
+### What the iPad page holds
+
+Beside `index.html`, the page serves the reader's code as `app/app.json` and `app/<path>` for every file that `app.json` marks for the reader, and his material under `c/`, with its index:
 
 - `my/.ipad/library.json`: the index the iPad page reads. It lists everything that is on that page after a send.
 
@@ -694,7 +915,7 @@ The further members below are optional. The page shows a thing only when the ind
 - `"books"`: each book that has at least one chapter with notes on the page; the course then has the «Βιβλία» tab. `title` is the heading of `toc.md`, `offset` its `offset:` value. Each chapter in `chapters` has its folder name as `slug`, the heading of its `notes.md` as `title`, and `notes.md` served in its `path`; its page images, when sent, are served under `pages/` there. A chapter's `digest.md` is not sent, so on the iPad a question about a chapter is answered from its notes alone.
 - Pictures that notes show are sent with them: a figure that is a whole slide is already among the slides; a cut-out is served where the notes point, under `slides/zoom/` of the lecture (`pages/zoom/` of a chapter). A picture that was not sent is simply left out of the notes on the page, with its frame.
 
-What the page does **not** carry: `source.pdf` files, `course.md`, `my/profile.md`, `my/preferences.md`, `my/xray-calibration.md`, `my/feedback.md`, `my/inbox/`, practice files and the `.txt` files of the slides. So the iPad page reads and asks; everything that makes or changes a file happens on the computer.
+What the page does **not** carry: `source.pdf` files, `course.md`, `my/profile.md`, `my/preferences.md`, `my/xray-calibration.md`, `my/feedback.md`, `my/inbox/`, anything under `practice/` or `my/addons/`, the `.txt` files of the slides, and any file of `tools/app/` that is not marked for the reader (the modules, the updater, the code that makes notes). So the iPad page reads and asks; «Εξάσκηση», updates, additions and everything that makes or changes a file happen on the computer.
 
 ### What the study app writes
 
@@ -711,15 +932,22 @@ Installed on his computer, the app reads the whole study folder and writes the f
 | «Νέο μάθημα» | `my/courses/<slug>/` with the four files of `templates/course/`, and the course on its line of `my/profile.md` (with `updated:`) |
 | «Διάβασέ τη εδώ», to the end («Καταχώριση στις ακτινογραφίες») | `xrays/<nnn-slug>/` with `read.md` and the image, the film's row in `course.md`, the line he keeps in `learnings.md`, and, if he judged the AI's line, a row and the totals in `my/xray-calibration.md`; before that, only the cut-out in the lecture's `slides/zoom/` |
 | «Εξαγωγή» | one file in his Downloads folder, never over an existing one |
+| anything in «Εξάσκηση» that saves (an answer, a card, a mark on a slide, an exam date, a past paper he added) | files under `my/courses/<course>/practice/<id>/` of the module he is in, and nothing else ("my/courses/<course>/practice/" above). On a button that says so: an entry in `learnings.md` («Κράτα», under «Με δυσκόλεψε» or «Απαντήσεις που κράτησα»), or a file in his Downloads folder («Αρχείο για το Anki») |
+| «Ενημέρωση» (on the line about a new version, or under «Έλεγχος για ενημερώσεις») | the workspace's own files: the paths of `MANIFEST`, each moved aside into `.update/app/old/` and replaced by the new one. Never `my/`, never `SOURCE` ("The app's own updater" above) |
+| «Τι αλλάζει», or the check under «Έλεγχος για ενημερώσεις» | `.update/app/check/CHANGELOG.md`, the fetched list of changes |
+| a checkbox or «Εντάξει» on the screen «Η εφαρμογή», his yes to an addition, and what the app remembers about updates | `~/.med-study/app.json` |
+| the switch beside one of his additions | the `disabled` list of `my/addons/addons.json` (read first, not written if it cannot be read) |
 | «Έλεγχος εφαρμογής» | nothing in the study folder. `~/.med-study/probe.json`, its test folder `~/.med-study/probe-tmp/` (removed when the check ends), and one small test file that it moves to his Trash («Δοκιμή της εφαρμογής μελέτης.txt») |
 
-Outside the study folder the app writes only that export, what «Έλεγχος εφαρμογής» leaves in `~/.med-study/`, and `~/.med-study/workspace.json`, which it writes again each time it connects to the folder.
+Outside the study folder the app writes only that export (and the cards' file for Anki, in the same Downloads folder), what «Έλεγχος εφαρμογής» leaves in `~/.med-study/`, its settings `~/.med-study/app.json`, and `~/.med-study/workspace.json`, which it writes again each time it connects to the folder. Inside the study folder but outside `my/` it writes only on «Ενημέρωση» (the `MANIFEST` paths) and in its own `.update/app/`.
+
+What the app runs: the workspace's own page tool (`tools/pdf-pages-mac.js`, `tools/pdf-pages-win.ps1`), and, for its updater, the computer's own `curl` and `tar`. When it opens it asks GitHub once for the published `VERSION` (unless he switched that off); it downloads only on «Ενημέρωση». It sends nothing of his anywhere except what a request to Claude needs.
 
 How it writes, and what follows for you:
 
-- **It never deletes anything of his.** (The one thing it removes is its own: the test folder and the restart marker of «Έλεγχος εφαρμογής», under `~/.med-study/`.) A whole file that it replaces (`notes.md`, a version, `board.md`, a revision sheet) goes to the Trash first, and only after he pressed a button that says what it replaces; if the file cannot be moved there, nothing is written. (Its own leftovers go to the Trash too: a `.new-` folder that failed, and a cut-out of a film that he cut again.) A file of his that only gains or changes a few lines (`course.md`, `glossary.md`, `outline.md`, `learnings.md`, `my/preferences.md`, `my/profile.md`, `my/xray-calibration.md`, the `digest.md` being read) is read at that moment, changed, checked so that no other line differs, and written in place.
+- **It never deletes anything of his.** (The one thing it removes is its own: the test folder and the restart marker of «Έλεγχος εφαρμογής», under `~/.med-study/`.) Its updater deletes nothing either: what it replaces is moved aside and later to the Trash. A whole file that it replaces (`notes.md`, a version, `board.md`, a revision sheet) goes to the Trash first, and only after he pressed a button that says what it replaces; if the file cannot be moved there, nothing is written. (Its own leftovers go to the Trash too: a `.new-` folder that failed, and a cut-out of a film that he cut again.) A file of his that only gains or changes a few lines (`course.md`, `glossary.md`, `outline.md`, `learnings.md`, `my/preferences.md`, `my/profile.md`, `my/xray-calibration.md`, the `digest.md` being read) is read at that moment, changed, checked so that no other line differs, and written in place.
 - **A folder it is still making has a name that starts with `.new-`** (`lectures/.new-02-…`, `xrays/.new-…`, `my/courses/.new-…`). It becomes the real folder only when it is complete. One that was left behind (the app was closed at that moment) is the app's own and is shown nowhere: leave it, or remove it if he asks; his PDF is then still in `my/inbox/`.
 - **A new lecture** gets the next free number in its course, and a folder name and first title made from the file's name; the title the slides give replaces it when the notes are written. Its digest starts with `read-in: app` and has no `repeats` line; `text-layer` is `unknown` on Windows. The slides are read eight at a time (fewer where fewer images go in one request) and the digest and the row in `course.md` are written after each group, so a lecture can reach you with `status: partial`. When the app goes on with a lecture that you began in the chat, the digest gets `read-in: app` and `app-from: N`. The app takes lectures of up to 250 slides; a longer file stays in `my/inbox/` and he is sent to the chat with its sentence.
 - **Notes written in the app** keep every rule of "notes.md". Two things it does not do: it shows a figure only as the whole slide (it makes no cut-outs for notes), and it never shows a slide of kind `xray` or `imaging` as a picture; those keep the plain caption line and link. A style he chose on the app's screen that differs from the saved one holds for that lecture only: `notes.md` gets the sixth part of the «Μορφή:» line, no preference line is saved and `notes-style-asked` is not added. Four more things mark its notes: a long section may be written in parts, each a section of its own, headed «Τίτλος (α)», «Τίτλος (β)»…; when the answer for the closing was cut short, «Με μια ματιά» and the self-check questions are in the form of `σύντομες` notes (three or four lines, three questions) whatever the length of the notes; a table that names no slide gets the line «↳ Επεξήγηση: Ο παραπάνω πίνακας δεν έχει παραπομπή σε διαφάνεια: είναι προσθήκη του AI.» under it (one that names a slide in some rows only: «↳ Επεξήγηση: Στον παραπάνω πίνακα, οι γραμμές χωρίς παραπομπή σε διαφάνεια είναι προσθήκη του AI.»); and the line «Δεν διαβάστηκαν καλά» follows the rule for older digests given under "notes.md".
 - **What the app keeps for itself is not in his files.** The place where he stopped reading, the version of each lecture he opened last, the conversation of each page, the notes or sheet being written between two requests, and a film reading he left half-way live in the app's own storage on that computer (the iPad page keeps its own). They are lost if that storage is cleared, and nothing of them needs to be carried anywhere: a run that was writing notes simply starts that part again from the digest.
-- **What the app never writes:** `my/page.json`, `my/feedback.md`, `my/.ipad/`, anything under `books/` or `practice/`, `notes-new.md`, the «Με αστέρι», «Διορθώσεις» and «Με δυσκόλεψε» sections of `learnings.md`, free-text wishes, a correction to a digest entry or a glossary row, and any file outside `my/` except the ones named above.
+- **What the app never writes:** `my/page.json`, `my/feedback.md`, `my/.ipad/`, anything under `books/`, the chat's own practice files (`practice/quiz-….md`, `practice/cards-….tsv`; under `practice/` it writes only the module folders `practice/<id>/`), `notes-new.md`, the «Με αστέρι» and «Διορθώσεις» sections of `learnings.md` (and «Με δυσκόλεψε» only from «Εξάσκηση», on his «Κράτα»), free-text wishes, a correction to a digest entry or a glossary row, the files of an addition (`my/addons/x-…/` and `my/addons/README.md` are written by Claude alone; the app writes only the `disabled` list), `SOURCE`, and any file outside `my/` except the ones named above: the `MANIFEST` paths on «Ενημέρωση», `.update/app/`, and its files in `~/.med-study/`.

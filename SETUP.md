@@ -32,7 +32,7 @@ Do not install git for this. It is not needed.
 
 ## B. Make sure the files are complete
 
-Check that these exist: `CLAUDE.md`, `VERSION`, `MANIFEST`, `docs/formats.md`, `docs/guide-el.md`, `tools/README.md`, `.claude/skills/start/SKILL.md`. If any is missing, the unpacking went wrong: repeat A.
+Check that these exist: `CLAUDE.md`, `VERSION`, `MANIFEST`, `docs/formats.md`, `docs/guide-el.md`, `tools/README.md`, `tools/app/app.json`, `.claude/skills/start/SKILL.md`. If any is missing, the unpacking went wrong: repeat A.
 
 Read `CLAUDE.md` now. It is how you work in this folder from here on.
 
@@ -48,4 +48,8 @@ If he asks whether something has to be installed: on a Mac, nothing. On Windows,
 
 ## E. About permission prompts
 
-This workspace ships `.claude/settings.json`, which lets you write inside `my/`, run the two page tools, do a few small file moves inside `my/`, and write the small file in `~/.med-study/` that tells the study app where this folder is, without asking each time. The app may ask him once whether he trusts this folder; that is expected, and he should accept. Other commands will still ask. When a prompt appears, tell him in a few Greek words what the command does, so that he is never approving something he does not understand.
+This workspace ships `.claude/settings.json`, which lets you write inside `my/`, run the two page tools and do a few small file moves inside `my/` without asking each time. The Claude app may ask him once whether he trusts this folder; that is expected, and he should accept. Other commands will still ask. Two kinds of writing always ask, on purpose: the small file in `~/.med-study/` that tells the study app where this folder is (once, when the `app` skill sets the app up), and anything under `my/addons/` (an addition to the study app is code that the app will run). When a prompt appears, tell him in a few Greek words what the command does, so that he is never approving something he does not understand.
+
+## F. The study app, if he wants it
+
+Nothing of the app is set up here. When he asks («φτιάξε την εφαρμογή μελέτης»), the `app` skill publishes one small page to his own account and he installs it; from then on the app loads itself from this folder (`tools/app/`) each time it opens, and updates with the workspace. Do not publish anything during setup.
