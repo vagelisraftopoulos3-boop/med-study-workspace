@@ -8,6 +8,8 @@ let making = null;
 function styleHeld() { return {}; }
 function openMake() {}
 const makeButton = () => document.createTextNode('');
+const remakeButton = () => document.createTextNode('');
+function binControls() { return null; }
 function renderMake() {}
 function stopScreenCall() {}
 function filmDrafts() { return {}; }

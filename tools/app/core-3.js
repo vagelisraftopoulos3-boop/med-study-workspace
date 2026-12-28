@@ -185,8 +185,11 @@ async function renderLecture(view, c) {
   if (parts.length > 1) page.append(tabs);
   // One more version of the notes, or the board, written here from the digest (a lecture whose slides have all been read).
   // Under the switch and not in the bar on top: the bar stays as low as it was.
-  if (state.mode === 'folder' && l.ready && l.digested) page.append(node('div', { class: 'row makehere makerow' }, [makeButton('Φτιάξε άλλη εκδοχή', { kind: 'remake', course: c.slug, lecture: l.slug }, 'quiet small'),
+  if (state.mode === 'folder' && l.ready && l.digested) page.append(node('div', { class: 'row makehere makerow' }, [makeButton('Φτιάξε άλλη εκδοχή', { kind: 'remake', course: c.slug, lecture: l.slug }, 'quiet small'), remakeButton(c, l),
     makeButton(l.revision ? 'Φτιάξε ξανά το φύλλο επανάληψης' : 'Φύλλο επανάληψης', { kind: 'remake', course: c.slug, lecture: l.slug, what: 'revision' }, 'quiet small')]));
+  // «Διαγραφή» of the page of the lecture that is shown, and of the lecture itself: the installed app only (more.js).
+  const bin = state.mode === 'folder' ? binControls(c, l, parts) : null;
+  if (bin) page.append(bin.row);
   page.append(body);
   let drawing = 0;
   const draw = async () => {
@@ -202,6 +205,7 @@ async function renderLecture(view, c) {
     else try { text = await source.text(file); } catch (e) { /* no such file: said below */ }
     if (turn !== drawing || !page.isConnected) return;
     out.textContent = ''; body.textContent = '';
+    if (bin) bin.show(part[0], text !== null);
     if (text !== null) {
       renderMarkdown(body, noteVersion(part[0]) ? linkWarnings(text, l) : text, file);
       out.append(exporter({ title: firstHeading(text) || (part[0] === 'notes' ? '' : part[1] + ': ') + l.title, md: text, base: file, name: c.slug + '-' + l.slug + '-' + PART_NAME[part[0]] }));
@@ -233,6 +237,7 @@ async function renderLecture(view, c) {
   if (at > 0) pager.append(step(c.lectures[at - 1], '‹ Προηγούμενη'));
   if (at >= 0 && at < c.lectures.length - 1) pager.append(step(c.lectures[at + 1], 'Επόμενη ›'));
   if (pager.childElementCount) page.append(pager);
+  if (bin) page.append(bin.foot);
 }
 
 // The pages of a lecture, in the order of its switch: [key, label, file]. notes.md is always first. A further version is

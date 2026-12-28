@@ -350,3 +350,12 @@ textarea.field { display: block; min-height: 72px; resize: vertical; line-height
   .md img { max-height: 90vh; }
   .md a { color: inherit; text-decoration: none; }
 }
+/* «Διαγραφή» (the installed app): a quiet control under a lecture's switch and at its foot; its question is one line with two buttons. */
+.binrow { margin: 0 0 14px; }
+.binrow:empty { display: none; }
+.binfoot { margin: 28px 0 0; }
+.binrow > button.quiet { border-color: transparent; background: none; color: var(--ink-soft); text-decoration: underline; padding-left: 0; }
+.binask { display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: center; width: 100%; padding: 8px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); font-size: 14px; }
+.binask > span { flex: 1 1 36ch; min-width: 0; }
+.binrow > .note { margin: 0; flex-basis: 100%; }
+@media print { .binrow { display: none !important; } }

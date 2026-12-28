@@ -548,3 +548,117 @@ async function renderNewCourse(view) {
   drawSection();
 }
 
+
+// ----- «Διαγραφή»: one page of a lecture, or the whole lecture, to the computer's Trash -----
+// The only thing the app takes away of his, and only on two presses: the first turns the control into one line that says
+// what will go and where, with «Ναι, στον Κάδο» and «Άκυρο» (the window has no confirm box of its own). Nothing is ever
+// deleted: the one file, or the lecture's folder, is moved with shell.trashItem, where he can get it back. When it
+// cannot go there, nothing has changed and one line says so. Not offered while anything is being made or a request
+// waits (Study.isBusy). A lecture's row in course.md is taken out only after its folder is in the Trash; the course's
+// glossary, outline, «Τι κρατάω», practice files and films are left as they are (docs/formats.md, "What the study app writes").
+const BIN_NOT = 'η θέση που ζητήθηκε δεν είναι μέσα στον φάκελο αυτής της διάλεξης';
+// The path that goes: the lecture's folder (file: null) or one of the six files a lecture's switch shows, directly in
+// it. Built from the library's two names and checked before every call, as written (plain names: no separator, no «..»,
+// nothing hidden) and as the computer resolves it (links followed): exactly that name under the course's lectures/.
+async function binPath(c, l, file) {
+  const plain = s => typeof s === 'string' && !!s && !/[\/\\]/.test(s) && !s.includes('..') && !s.startsWith('.');
+  const whole = p => String(p).replace(/\\/g, '/').replace(/\/+$/, '');
+  if (!state.ws || !c || !l || !plain(c.slug) || !plain(l.slug) || (file !== null && !Object.values(PART_FILE).includes(file))) throw new Error(BIN_NOT);
+  const lectures = state.ws + '/my/courses/' + c.slug + '/lectures', at = lectures + '/' + l.slug + (file === null ? '' : '/' + file);
+  if (l.path !== lectures + '/' + l.slug) throw new Error(BIN_NOT);
+  const [base, real] = await Promise.all([desktop.fs.realpath(lectures), desktop.fs.realpath(at)]);
+  if (whole(real) !== whole(base) + '/' + l.slug + (file === null ? '' : '/' + file)) throw new Error(BIN_NOT);
+  return at;
+}
+// course.md without the row of this lecture in «Διαλέξεις», every other line as it was. The row is the one that links the
+// lecture's folder; where none does, the one row with its number that links nothing, unless another lecture has that number.
+function lectureRowOut(md, l, others) {
+  const lines = md.split('\n'), r = sectionRange(lines.map(k => k.replace(/\r$/, '')), 'Διαλέξεις');
+  if (!r) return md;
+  const rows = [];
+  for (let i = r.start + 1; i < r.end; i += 1) if (/^\s*\|/.test(lines[i])) rows.push(i);
+  let at = rows.find(i => lectureLink(lines[i]) === l.slug);
+  if (at === undefined && /^\d+$/.test(String(l.number))) { const bare = rows.filter(i => isLectureRow(l.number)(lines[i]) && !lectureLink(lines[i])); if (bare.length === 1 && !others.some(k => Number(k.number) === Number(l.number))) at = bare[0]; }
+  if (at === undefined) return md;
+  lines.splice(at, 1);
+  return lines.join('\n');
+}
+// What the question says will go, in his words (never a file name).
+const BIN_PART = (key, parts) => {
+  const back = ' Από εκεί μπορείς να ';
+  if (key === 'board') return 'Ο πίνακας της διάλεξης θα πάει στον Κάδο του υπολογιστή.' + back + 'τον φέρεις πίσω.';
+  if (key === 'revision') return 'Το φύλλο επανάληψης της διάλεξης θα πάει στον Κάδο του υπολογιστή.' + back + 'το φέρεις πίσω.';
+  // The notes are called what their page of the switch is called: «οι σύντομες σημειώσεις», or plainly «οι σημειώσεις».
+  const named = 'Οι ' + ((parts.find(p => p[0] === key) || [])[1] || 'Σημειώσεις').toLowerCase() + ' της διάλεξης θα πάνε στον Κάδο του υπολογιστή.' + back + 'τις φέρεις πίσω.';
+  if (key !== 'notes') return named;
+  // notes.md: the lecture stays; what the switch shows beside the notes is shown only while there are notes (core-3.js, lectureParts)
+  const more = parts.some(p => VERSIONS.some(v => v[0] === p[0])), board = parts.some(p => p[0] === 'board'), rest = more && board ? 'Οι άλλες εκδοχές τους και ο πίνακας της διάλεξης μένουν στον φάκελό της' : more ? 'Οι άλλες εκδοχές τους μένουν στον φάκελο της διάλεξης'
+    : board ? 'Ο πίνακας της διάλεξης μένει στον φάκελό της' : '';
+  return named + ' Η διάλεξη μένει, με τις διαφάνειές της.'
+    + (rest ? ' ' + rest + ', αλλά εδώ ' + (more ? 'θα φανούν' : 'θα φανεί') + ' ξανά μόνο όταν η διάλεξη έχει πάλι σημειώσεις.' : '');
+};
+// The whole lecture: what its folder holds is named (his PDF, when it came as one; notes, when it has some). The films he read
+// from its slides are filed in the course's xrays/, not in the lecture, and stay.
+const BIN_LECTURE = l => {
+  const has = [l.pdf ? 'το PDF της' : '', l.ready ? 'οι διαφάνειες' : 'οι διαφάνειές της', l.ready ? 'οι σημειώσεις της' : ''].filter(Boolean);
+  return 'Όλη η διάλεξη (' + (has.length > 1 ? has.slice(0, -1).join(', ') + ' και ' : '') + has[has.length - 1] + ') θα πάει στον Κάδο του υπολογιστή. Το γλωσσάρι, το περίγραμμα, όσα κράτησες, η εξάσκησή σου και οι ακτινογραφίες που έχεις διαβάσει μένουν.';
+};
+const BIN_FAILED = e => 'Δεν μπήκε στον Κάδο: ' + errText(e).replace(/[.\s]+$/, '') + '. Δεν άλλαξε τίποτα.';
+let binUp = null, binKeys = false;          // the controls of the lecture on screen; whether Escape is listened for
+// A run started or ended (drawMaking): the controls leave or come back.
+function binRedraw() { if (binUp && binUp.busy !== !!Study.isBusy()) binUp.draw(); }
+// After something went: the library is read again and the lecture (or, when it is gone, its course) is shown.
+async function binShow(course, lecture) {
+  let lib = null;
+  try { lib = await folder.library(); } catch (e) { /* the folder cannot be read now: the screen that is drawn says so */ }
+  if (lib) { state.lib = lib; findIndex = null; Study.emit('library'); }
+  await show(course, 'lectures', lecture, lecture ? null : undefined);
+}
+// { row, foot, show }: «Διαγραφή» under the lecture's switch, for the page that is shown (show(key, there) says which,
+// and whether its file is there); «Διαγραφή της διάλεξης» at the foot of the lecture.
+function binControls(c, l, parts) {
+  const row = node('div', { class: 'row binrow' }), foot = node('div', { class: 'row binrow binfoot' });
+  const st = { part: 'notes', there: false, asking: null, working: false, line: { part: '', lecture: '' }, busy: false };
+  const focus = id => { const b = row.querySelector('#' + id) || foot.querySelector('#' + id); if (b) b.focus({ preventScroll: true }); };       // for the keyboard: the question opens on «Άκυρο»
+  const cancel = () => { if (st.working || !st.asking) return; const key = st.asking; st.asking = null; draw(); focus('bin-' + key); };
+  const failed = (key, e) => { st.working = false; st.asking = null; st.line[key] = BIN_FAILED(e); draw(); };
+  const go = { part: async () => {
+    const key = st.part;
+    try { await desktop.shell.trashItem(await binPath(c, l, PART_FILE[key])); } catch (e) { return failed('part', e); }
+    if (chosenPart(c.slug, l.slug) === key) choosePart(c.slug, l.slug, null);       // the lecture opens on its notes again
+    await binShow(c.slug, l.slug);
+  }, lecture: async () => {
+    try { await desktop.shell.trashItem(await binPath(c, l, null)); } catch (e) { return failed('lecture', e); }
+    // The folder is in the Trash. Now, and only now, its row leaves course.md: read at this moment, that one line taken
+    // out, written back; never written after a read that failed.
+    let left = '';
+    try {
+      const file = c.path + '/course.md', before = await desktop.fs.readFile(file, 'utf8'), after = lectureRowOut(before, l, (c.lectures || []).filter(k => k !== l));
+      if (after !== before) await desktop.fs.writeFile(file, after, 'utf8');
+    } catch (e) { left = 'Η διάλεξη ' + l.number + ' είναι στον Κάδο του υπολογιστή, αλλά η γραμμή της στον κατάλογο διαλέξεων του μαθήματος δεν μπόρεσε να σβηστεί (' + errText(e) + '). Πες το στο Claude, μέσα στον φάκελο μελέτης, για να την τακτοποιήσει.'; }
+    // What the app kept for itself about this lecture: the page it opened on, notes half written, a run that had stopped in it.
+    choosePart(c.slug, l.slug, null);
+    const drafts = storedDrafts(); if (drafts) storeDrafts(drafts.filter(d => d.dir !== l.path));
+    if (making && making.state !== 'running' && making.dir === l.path) { making = null; drawMaking(); }
+    await binShow(c.slug, null);
+    if (left) el('bar-note').textContent = left;
+  } };
+  const press = (text, fn, kind, id) => node('button', Object.assign({ class: (kind || 'quiet') + ' small', type: 'button', text: text, on: { click: fn } }, id ? { id: id } : {}, st.working ? { disabled: '' } : {}));
+  function draw() {
+    st.busy = !!Study.isBusy();
+    if (st.busy && !st.working) st.asking = null;
+    row.textContent = ''; foot.textContent = '';
+    if (st.busy && !st.working) return;
+    for (const [box, key, label, on] of [[row, 'part', 'Διαγραφή', st.there], [foot, 'lecture', 'Διαγραφή της διάλεξης', true]]) {
+      if (!on) continue;
+      if (st.asking === key) box.append(node('div', { class: 'binask', role: 'group', id: 'bin-ask' }, [node('span', { text: key === 'part' ? BIN_PART(st.part, parts) : BIN_LECTURE(l) }),
+        press('Ναι, στον Κάδο', () => { if (st.working || Study.isBusy()) return draw(); st.working = true; draw(); go[key](); }, 'quiet', 'bin-yes'), press('Άκυρο', cancel, 'quiet', 'bin-no')]));
+      else box.append(press(label, () => { if (st.working) return; st.line = { part: '', lecture: '' }; st.asking = key; draw(); focus('bin-no'); }, 'quiet', 'bin-' + key));
+      if (st.line[key]) box.append(node('p', { class: 'note', role: 'status', text: st.line[key] }));
+    }
+  }
+  if (!binKeys) { binKeys = true; document.addEventListener('keydown', e => { if (e.key === 'Escape' && binUp) binUp.cancel(); }); }
+  binUp = { draw: draw, cancel: cancel, get busy() { return st.busy; } };
+  draw();
+  return { row: row, foot: foot, show(key, there) { st.part = key; st.there = !!there; if (!st.working) { st.asking = null; st.line.part = ''; } draw(); } };
+}

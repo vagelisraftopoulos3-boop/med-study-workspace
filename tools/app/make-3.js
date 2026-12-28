@@ -512,6 +512,7 @@ function drawMaking() {
   const bar = el('make-bar'), job = making;
   bar.textContent = ''; bar.hidden = !job;
   bar.classList.toggle('halt', !!job && job.state === 'stopped');
+  binRedraw();                  // «Διαγραφή» is offered only while no run is going (more.js)
   if (!job) return;
   const button = (text, fn, kind) => node('button', { class: (kind || 'quiet') + ' small', type: 'button', text: text, on: { click: fn } });
   const close = () => button('Κλείσιμο', () => { making = null; drawMaking(); });
@@ -555,6 +556,11 @@ function openMake(o) {
 }
 // A button that opens that screen. Shown only where Claude can be asked from (body.can-make).
 const makeButton = (label, o, kind) => node('button', { class: (kind || 'quiet') + ' makehere', type: 'button', text: label, on: { click: () => openMake(o) } });
+// «Ξαναφτιάξε τις σημειώσεις», beside «Φτιάξε άλλη εκδοχή»: the same screen, opened with the notes he is reading already
+// chosen (notes.md, or the version whose page of the lecture is shown; from the board or the sheet, notes.md). Nothing is
+// asked or written by this press: the screen says how many requests it takes, and its own button starts the run.
+const remakeButton = (c, l) => node('button', { class: 'quiet small makehere', type: 'button', id: 'remake-notes', text: 'Ξαναφτιάξε τις σημειώσεις',
+  on: { click: () => openMake({ kind: 'remake', course: c.slug, lecture: l.slug, again: state.part && VERSIONS.some(v => v[0] === state.part) ? state.part : 'notes' }) } });
 
 // What the screen needs to know before anything is asked: how many pages, how far the reading got, what is there already.
 async function makeFacts(m, l) {
@@ -628,7 +634,10 @@ async function renderMake(view) {
     return;
   }
   const own = m.kind === 'remake' ? noteLength(f.notes) : null;       // the length notes.md is written in
-  const pick = { course: c0 || (lib.courses.length === 1 ? lib.courses[0] : null), what: sheet ? 'revision' : null, style: null };
+  // m.again («Ξαναφτιάξε τις σημειώσεις»): the choice of «Τι να φτιάξω» that writes the notes he was reading again. A version
+  // that is no longer there, or that has the length of notes.md (a leftover, never offered), is his notes.
+  const again = () => { const v = VERSIONS.find(k => k[0] === m.again); return v && v[1] !== own && f.names.includes(PART_FILE[v[0]]) ? v[1] : 'notes'; };
+  const pick = { course: c0 || (lib.courses.length === 1 ? lib.courses[0] : null), what: sheet ? 'revision' : m.kind === 'remake' && m.again ? again() : null, style: null };
   let held = null;
   const settle = () => {            // the style that holds for the course picked, and for this lecture when its notes say «μόνο σε αυτή τη διάλεξη»
     held = styleHeld(pick.course ? f.courseMd[pick.course.slug] : '', f.prefs);
@@ -644,6 +653,7 @@ async function renderMake(view) {
   // The «Μορφή:» line of the draft that waits for this lecture and target, if there is one (a sheet's draft has none).
   const draftKind = t => { const d = l && t ? draftOf(l.path, t) : null, kind = d ? String(d.mark || '').split('|')[0] : ''; return /^Μορφή:/.test(kind) ? kind : ''; };
   settle();
+  if (STYLE[0].values.includes(pick.what)) pick.style.length = pick.what;       // as when that choice is pressed
   const yes = v => v === 'ναι' ? 'Ναι' : v === 'όχι' ? 'Όχι' : capital(v);
   const form = node('div'), sum = node('div', { class: 'box' });
   const start = node('button', { class: 'primary', type: 'button', id: 'make-start' });
