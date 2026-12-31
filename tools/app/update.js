@@ -259,6 +259,8 @@
   // Runs one program to its end. Never rejects: { started, code, out, err, late }.
   // «limit» is the command's own time limit in seconds; five seconds after it the program is ended from here.
   // «holder.child» is the program while it runs (for «Διακοπή»).
+  // The first line of what a program wrote about its failure, short, for the small line under a refusal (1.4.3).
+  const said1 = err => { const l = String(err || '').split('\n').map(x => x.trim()).filter(Boolean)[0]; return l ? ': ' + l.slice(0, 160) : ''; };
   function run(program, args, cwd, limit, holder) {
     return new Promise(done => {
       let out = '', err = '', over = false, child = null, timer = null;
@@ -718,7 +720,7 @@
     }
     const un = await run(prog.tar, ['-xzf', 'ws.tgz', '-C', 'new', '--strip-components=1'], dir, 120, job);
     stopIf(job);
-    if (!un.started || un.code !== 0) throw { end: { code: 'download', line: T.notWhole, retry: true, sentence: true, tech: 'tar ' + (un.started ? (un.late ? 'late' : un.code) : 'did not start') } };
+    if (!un.started || un.code !== 0) throw { end: { code: 'download', line: T.notWhole, retry: true, sentence: true, tech: 'tar ' + (un.started ? (un.late ? 'late' : un.code) : 'did not start') + said1(un.err) } };
   }
 
   // Step 2: is what came whole, and may it be put in? Reads only .update/app/new (and the listing of the archive, and

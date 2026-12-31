@@ -1,8 +1,10 @@
 /* «Η μελέτη μου»: probe-more.js, the long list behind «Έλεγχος εφαρμογής» (1.3). The page reads this file from the
  * study folder, runs its text and calls window.StudyProbeMore: run(env), act(id, env), afterRestart(env, marker).
- * SAFETY. It writes, renames and removes only inside env.tmp, plus the marker ~/.med-study/probe-restart.json and its
- * own localStorage keys; of the study folder it reads the app's own files only; its only network use is three GitHub
- * requests by curl; it never asks Claude. All file calls go through C.fs, commands through C.run: the guards are there. */
+ * SAFETY. It writes, renames and removes only inside env.tmp, plus the marker ~/.med-study/probe-restart.json, its
+ * own localStorage keys and (1.4.3) ONE folder of its own inside the study folder, .update/probe-unpack/, which the
+ * unpacking check makes and removes; of the study folder it otherwise reads the app's own files only; its only network
+ * use is three GitHub requests by curl and one download of the published archive (the same the updater fetches); it
+ * never asks Claude. All file calls go through C.fs, commands through C.run: the guards are there. */
 (function (root) {
 'use strict';
 const REPO = 'vagelisraftopoulos3-boop/med-study-workspace', RAW = 'https://raw.githubusercontent.com/' + REPO + '/main/', TGZ = 'https://codeload.github.com/' + REPO + '/tar.gz/refs/heads/main';
@@ -52,14 +54,18 @@ function context(env) {
 	const probe = String(join(tmp, 'x')), sep = probe.charAt(tmp.length), J = s => s ? join(tmp, ...s.split('/')) : tmp;   // J('a/b'): a path inside env.tmp
 	const C = { env, T, D, tmp, home, ws, join, J, checks: [], hung: {}, pending: new Set(), slow: 0, id: Date.now().toString(36) + (runs += 1), gdir: J(GDIR), marker: join(home, '.med-study', 'probe-restart.json') };
 	const under = (p, base) => base.length > 1 && p.indexOf(base + sep) === 0, bad = p => typeof p !== 'string' || p.indexOf('..') >= 0;
+	// The unpacking check's own folder inside the study folder (1.4.3): the place where the updater unpacks, one name apart.
+	C.wsUpd = ws ? String(join(ws, '.update')) : ''; C.wsProbe = ws ? String(join(ws, '.update', 'probe-unpack')) : '';
+	C.wsOk = ws.length > 1 && !bad(ws) && C.wsProbe === ws + sep + '.update' + sep + 'probe-unpack';
+	const mine = p => C.wsOk && (p === C.wsProbe || under(p, C.wsProbe));
 	// env.tmp must be what the contract promises (in home, named probe-tmp, apart from the study folder), or nothing is written.
 	C.tmpOk = (sep === '/' || sep === '\\') && probe === tmp + sep + 'x' && under(tmp, home) && tmp.indexOf('probe-tmp') > 0 && !bad(tmp) && tmp !== ws && !under(tmp, ws) && !under(ws, tmp);
 	const refuse = (why, p) => { throw new Error('REFUSED by the probe (' + why + '): ' + short(p, 120)); };
 	// THE write guard: every write, rename, remove, Trash and command folder.
-	C.guardW = p => (bad(p) || !(p === C.marker || (C.tmpOk && under(p, tmp)))) ? refuse('outside its own folder', p) : p;
+	C.guardW = p => (bad(p) || !(p === C.marker || (C.tmpOk && under(p, tmp)) || (C.tmpOk && mine(p)))) ? refuse('outside its own folder', p) : p;
 	// The read guard: its own folder, the app's files, a few named files. Never <ws>/my.
 	const app = join(ws, 'tools', 'app'), looks = ['VERSION', 'MANIFEST', '.claude', '.git', 'SOURCE', '.update'].map(n => join(ws, n));
-	C.guardR = p => (bad(p) || !(p === tmp || p === C.marker || under(p, tmp) || p === app || under(p, app) || looks.includes(p))) ? refuse('not its to read', p) : p;
+	C.guardR = p => (bad(p) || !(p === tmp || p === C.marker || under(p, tmp) || p === app || under(p, app) || looks.includes(p) || mine(p))) ? refuse('not its to read', p) : p;
 	// A call unanswered for most of a check that timed out is skipped from then on: a hang costs a limit or two.
 	C.call = (part, name, ...args) => {
 		const key = part + '.' + name, o = D[part], f = o && o[name];
@@ -100,7 +106,7 @@ function context(env) {
 			Object.assign(r, { ms: since(t0), stdout: short(out), stderr: short(err) });
 			if (why) r.error = short(why);
 			C.checks.push({ id, ok: r.code === 0 && !why, ms: r.ms, error: why ? r.error : (r.code === 0 ? undefined : 'exit ' + r.code) });
-			done([r, out]);
+			done([r, out, err]);
 		};
 		try {
 			C.guardW(cwd);
@@ -359,6 +365,94 @@ async function gWorkspace(C, R) {
 	R.say('workspace', ok, ok ? 'Φάκελος μελέτης: βρέθηκε' + (out.versionSays ? ', έκδοση ' + out.versionSays : '') + (n !== null ? ', ' + n + ' αρχεία της εφαρμογής.' : '.') : 'Φάκελος μελέτης: η σελίδα της εφαρμογής δεν βρέθηκε μέσα του.');
 }
 
+// 8b. Unpacking an update as the updater does (1.4.3). The one group that writes inside the study folder: only in
+// .update/probe-unpack/, made here and removed here. It downloads the published archive once (two tries) and unpacks
+// it in several ways, so that a refusal shows WHERE it comes from: the place, the archive, or the way tar is called.
+async function gUnpack(C, R) {
+	const out = R.unpack = { runs: {}, looks: {} }, win = C.env.platform === 'win32', mac = C.env.platform === 'darwin';
+	if (!C.wsOk || !C.tmpOk) { R.say('unpack', null, 'Αποσυμπίεση ενημέρωσης: δεν δοκιμάστηκε (δεν βρέθηκε ο φάκελος μελέτης).'); return; }
+	const P = s => s ? C.join(C.wsProbe, ...s.split('/')) : C.wsProbe, G = s => C.join(C.gdir, ...s.split('/'));
+	const tar = mac ? '/usr/bin/tar' : win ? 'tar.exe' : 'tar', curl = mac ? '/usr/bin/curl' : win ? 'curl.exe' : 'curl';
+	const run = async (id, prog, args, o) => {
+		const got = await C.run('unpack.' + id, prog, args, o), r = got[0], err = String(got[2] || '');
+		r.errHead = short(err, 600); r.errTail = err.length > 600 ? err.slice(-800) : ''; r.errChars = err.length;
+		out.runs[id] = r;
+		return r;
+	};
+	const look = async (id, d) => {
+		out.looks[id] = await C.check('unpack.look.' + id, async () => {
+			const names = (await C.fs('readdir', d)).map(e => e.name);
+			return { entries: names.length, first: names.slice(0, 14), settings: await C.fs('exists', C.join(d, '.claude', 'settings.json')), appJson: await C.fs('exists', C.join(d, 'tools', 'app', 'app.json')) };
+		}) || { entries: null };
+		return out.looks[id];
+	};
+	out.updateFolderWasThere = await C.check('unpack.had', () => C.fs('exists', C.wsUpd));
+	const DIRS = ['new', 'v', 'nostrip', 'nodots', 'abs', 'copy', 'pipe', 'syn', 'nq', 'w'];
+	const ready = await C.check('unpack.setup', async () => {
+		await C.fs('rm', P(), { recursive: true, force: true }).catch(() => {});
+		for (const n of DIRS) await C.fs('mkdir', P(n), { recursive: true });      // as the updater makes «new»: by the app's file functions
+		for (const n of ['h1', 'h2', 'top/.claude/skills/a', 'top/tools/app']) await C.fs('mkdir', G(n), { recursive: true });
+		for (const n of ['top/.claude/settings.json', 'top/.claude/skills/a/SKILL.md', 'top/.gitignore', 'top/README.md', 'top/tools/app/app.json']) await C.fs('writeFile', G(n), '{}\n', 'utf8');
+		return true;
+	}, C.T.read);
+	if (!ready) { R.say('unpack', false, 'Αποσυμπίεση ενημέρωσης: ο φάκελος δοκιμής μέσα στον φάκελο μελέτης δεν φτιάχτηκε.'); return; }
+	try {
+		// A small archive of its own, shaped like the published one (a top folder, dot names inside), made in the home folder.
+		await run('synMake', tar, ['-czf', 'syn.tgz', 'top']);
+		out.synCopied = (await C.check('unpack.synCopy', async () => { await C.fs('copyFile', G('syn.tgz'), P('syn.tgz')); return true; })) === true;
+		// The published archive, by curl into the folder, as the updater downloads it.
+		const src = 'https://github.com/' + REPO + '/archive/refs/heads/main.tar.gz';
+		let down = null;
+		for (let i = 1; i <= 2 && !(down && down.code === 0); i += 1) down = await run('download' + i, curl, ['-fsSL', '--connect-timeout', '10', '--max-time', '45', '-o', 'ws.tgz', src], { cwd: P(), ms: 50000 });
+		const size = await C.check('unpack.size', async () => (await C.fs('stat', P('ws.tgz'))).size);
+		const real = !!(down && down.code === 0 && size > 0), A = real ? 'ws.tgz' : 'syn.tgz';
+		out.archive = { real, name: A, bytes: size === undefined ? null : size };
+		const X = '--strip-components=1';
+		// 1. Exactly the updater's call. 2. The same, saying each name. 3. Only reading the archive.
+		await run('exact', tar, ['-xzf', A, '-C', 'new', X], { cwd: P() }); await look('exact', P('new'));
+		await run('verbose', tar, ['-xvzf', A, '-C', 'v', X], { cwd: P() }); await look('verbose', P('v'));
+		await run('list', tar, ['-tzf', A], { cwd: P() });
+		// 4. Without taking the top folder off. 5. Without the names that start with a dot.
+		await run('noStrip', tar, ['-xzf', A, '-C', 'nostrip'], { cwd: P() }); await look('noStrip', P('nostrip'));
+		await run('noDots', tar, ['-xzf', A, '-C', 'nodots', X, '--exclude', '.claude', '--exclude', '.gitignore'], { cwd: P() }); await look('noDots', P('nodots'));
+		// 6. Whole paths, started from the home folder. 7. Read here, written in the home folder. 8. All in the home folder.
+		await run('absolute', tar, ['-xzf', P(A), '-C', P('abs'), X]); await look('absolute', P('abs'));
+		await run('toHome', tar, ['-xzf', P(A), '-C', 'h1', X]); await look('toHome', G('h1'));
+		if (await C.check('unpack.homeCopy', async () => { await C.fs('copyFile', P(A), G('home.tgz')); return true; })) { await run('inHome', tar, ['-xzf', 'home.tgz', '-C', 'h2', X]); await look('inHome', G('h2')); }
+		// 9. A copy of the archive made by the app's file functions, not by curl. 10. The small archive of its own.
+		if (await C.check('unpack.fsCopy', async () => { await C.fs('copyFile', P(A), P('copy.tgz')); return true; })) { await run('fsCopy', tar, ['-xzf', 'copy.tgz', '-C', 'copy', X], { cwd: P() }); await look('fsCopy', P('copy')); }
+		if (out.synCopied) { await run('syn', tar, ['-xzf', 'syn.tgz', '-C', 'syn', X], { cwd: P() }); await look('syn', P('syn')); }
+		if (!win) {
+			// 11. Through a pipe. 12. Plain programs writing the same kinds of names.
+			await run('pipe', '/bin/sh', ['-c', (mac ? '/usr/bin/gzip' : 'gzip') + ' -dc "$1" | ' + tar + ' -xf - -C pipe --strip-components=1', 'sh', A], { cwd: P() }); await look('pipe', P('pipe'));
+			await run('mkdirDot', '/bin/mkdir', ['-p', 'w/.claude/skills'], { cwd: P() });
+			for (const [id, f] of [['touchPlain', 'w/a.txt'], ['touchSettings', 'w/.claude/settings.json'], ['touchIgnore', 'w/.gitignore']]) await run(id, '/usr/bin/touch', [f], { cwd: P() });
+			await look('writes', P('w'));
+			await run('ls', '/bin/ls', ['-la', '.'], { cwd: P() });
+		}
+		if (mac) {
+			// 13. What marks macOS put on the downloaded archive, and unpacking a copy with the marks taken off.
+			await run('marks', '/usr/bin/xattr', ['-l', A], { cwd: P() });
+			await run('marksNew', '/usr/bin/xattr', ['-l', 'new'], { cwd: P() });
+			await run('nqCopy', '/bin/cp', [A, 'nq.tgz'], { cwd: P() });
+			await run('nqClear', '/usr/bin/xattr', ['-c', 'nq.tgz'], { cwd: P() });
+			await run('noMarks', tar, ['-xzf', 'nq.tgz', '-C', 'nq', X], { cwd: P() }); await look('noMarks', P('nq'));
+		}
+	} finally {
+		out.cleaned = (await C.check('unpack.cleanUp', async () => {
+			await C.fs('rm', P(), { recursive: true, force: true });
+			// The folder .update itself goes only if this check made it, and only if it is empty (rmdir takes nothing with it).
+			if (out.updateFolderWasThere === false) await C.call('fs', 'rmdir', C.wsUpd).catch(() => {});
+			return !(await C.fs('exists', P()));
+		}, C.T.read)) === true;
+	}
+	const fine = id => !!(out.runs[id] && out.runs[id].code === 0 && out.looks[id] && out.looks[id].entries > 0);
+	const ways = ['exact', 'noStrip', 'noDots', 'absolute', 'toHome', 'inHome', 'fsCopy', 'syn', 'pipe', 'noMarks'].filter(fine), ex = out.runs.exact || {};
+	out.worked = ways;
+	R.say('unpack', fine('exact'), 'Αποσυμπίεση ενημέρωσης μέσα στον φάκελο μελέτης: ' + (fine('exact') ? 'ναι.' : 'όχι (tar ' + (ex.error ? short(ex.error, 60) : ex.code) + '). Τρόποι που δούλεψαν: ' + (ways.length ? ways.join(', ') : 'κανένας') + '.')
+		+ (out.archive && !out.archive.real ? ' Το αρχείο της έκδοσης δεν κατέβηκε· δοκιμάστηκε ένα μικρό δικό της.' : ''));
+}
+
 // 9. The window (read only), and 10. Claude (never asked) and the page's own facts
 async function gWindow(C, R) {
 	const out = R.window = { keys: describe(C.D.window) };
@@ -399,7 +493,7 @@ async function run(env) {
 		Object.assign(R, { env: { platform: env.platform, how: env.how || null, ran: env.ran || null, home: C.home, ws: C.ws, tmp: C.tmp, tmpAccepted: C.tmpOk }, limits: C.T });
 		await C.check('setup', () => C.fs('mkdir', C.gdir, { recursive: true }));
 		const steps = [['surface', gSurface], ['code', gCode], ['crypto', gCrypto], ['storage', gStorage], ['files', gFiles, 'Δοκιμάζω τα αρχεία…'],
-			['trash', gTrash], ['commands', gCommands, 'Δοκιμάζω τις εντολές και ρωτάω το GitHub…'], ['workspace', gWorkspace], ['window', gWindow], ['page', gPage]];
+			['trash', gTrash], ['commands', gCommands, 'Δοκιμάζω τις εντολές και ρωτάω το GitHub…'], ['workspace', gWorkspace], ['unpack', gUnpack, 'Δοκιμάζω την αποσυμπίεση μιας ενημέρωσης…'], ['window', gWindow], ['page', gPage]];
 		for (const [g, fn, saying] of steps) {
 			note(saying);
 			try { await fn(C, R); } catch (e) { R.crashed[g] = short(errText(e)); }

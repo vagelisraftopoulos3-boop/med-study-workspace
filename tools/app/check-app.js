@@ -242,7 +242,7 @@ const RESTART_LOST = 'Το αποτέλεσμα της δοκιμής επανε
 // says why there are none). actions, acted: what it offers to try, and the lines of the one tried last. env, api: what an
 // action is called with.
 const furtherNone = () => ({ note: '', lines: null, said: '', actions: [], acted: [], busy: false, env: null, api: null });
-const further = Object.assign({ wait: 120000 }, furtherNone());
+const further = Object.assign({ wait: 300000 }, furtherNone());
 let permAtStart = null;       // the first answer about the permission for files at this start of the app (start), for env.permissionAtStart
 const homeFoot = { restart: '' };       // the calm line at the foot of the first screen (startFolder: a restart test that has just ended)
 const probeShort = e => errText(e).replace(/\s+/g, ' ').trim().slice(0, 300);
@@ -372,7 +372,7 @@ async function probeMore(r, work) {
       const tmp = work + '/more';
       try { await fs.mkdir(tmp, { recursive: true }); } catch (e) { throw probeWhy('ο φάκελος δοκιμής τους δεν φτιάχτηκε', probeShort(e)); }
       const env = await probeEnv(load.how, Object.assign(found, { module: r.moduleBlob.ok }), tmp, note);
-      note('Συνεχίζω με περισσότερους ελέγχους· μπορεί να κρατήσουν ένα με δύο λεπτά.');
+      note('Συνεχίζω με περισσότερους ελέγχους· μπορεί να κρατήσουν δύο με τρία λεπτά.');
       try { out = await api.run(env); } catch (e) { throw probeWhy('σταμάτησαν με σφάλμα', probeShort(e)); }
       const actions = (out && Array.isArray(out.actions) ? out.actions : []).filter(a => a && typeof a.id === 'string' && a.label).map(a => ({ id: a.id, label: String(a.label), note: String(a.note || '') }));
       return Object.assign(probeOut(out), { actions: actions, env: env, api: api });
